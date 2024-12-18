@@ -123,6 +123,7 @@ public class First {
         private static void out(Machine machine, long operand) {
             long value = combo(machine, operand) % 8;
             machine.output.add(Long.toString(value));
+            System.out.printf("A: %s, B: %s, C: %s, out: %s\n", machine.registerA, machine.registerB, machine.registerC, value);
             machine.moveInstructionPointerToNext();
         }
 
