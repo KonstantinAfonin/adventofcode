@@ -68,3 +68,10 @@ A: 1, B: 12, C: 9, out: 4
 A: 0, B: 4, C: 1, out: 4
 
 so, can traverse only A, at every point need to traverse 7 values, can filter out those which don't give right tail
+
+Took a while to realise that for the given program:
+B, C only depend on A on every cycle (so they can be disregarded on the init state)
+A gets divided by 8 and truncated on every iteration, so the target one will be something like 8* (8* (... + n0) + n15) + n16, where each nX is [0..7]
+I.e. right combination of n0 ... n16 will pretty much give the answer
+
+Then I started machines for different A values: n1 -> 8 * n1 + n2 -> 8 * (8 * n1 + n2) + n3 -> ..., and compared the output with the corresponding tail of the target output: those values which had proper output survived to the next generation.
