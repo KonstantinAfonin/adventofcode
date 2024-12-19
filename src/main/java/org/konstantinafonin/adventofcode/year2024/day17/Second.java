@@ -197,7 +197,6 @@ public class Second {
 
     private static void tryNumbers(String programString, long previousRegisterA, List<String> targetOutput, int level) {
 
-
         for (int i = 0; i < 8; i++) {
             long targetRegisterA = previousRegisterA * 8 + i;
 
