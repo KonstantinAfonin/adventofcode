@@ -43,7 +43,7 @@ public abstract class Path {
 
     public boolean isValid(Maze maze) {
         boolean withinMatrix = currentCoordinate.isWithinMatix(maze.matrix);
-        boolean stepsOnWall = Coordinate.get(maze.matrix, currentCoordinate) == Maze.WALL;
+        boolean stepsOnWall = Coordinate.get(maze.matrix, currentCoordinate) == MazeUtils.WALL;
 
         return withinMatrix && !stepsOnWall;
     }

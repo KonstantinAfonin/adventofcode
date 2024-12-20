@@ -2,12 +2,15 @@ package common.maze;
 
 import common.Coordinate;
 import common.Output;
-import org.konstantinafonin.adventofcode.year2024.day16.First;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import static common.maze.MazeUtils.EMPTY;
+import static common.maze.MazeUtils.END;
+import static common.maze.MazeUtils.START;
 
 public class Maze <T extends Path> {
 
@@ -32,10 +35,6 @@ public class Maze <T extends Path> {
         }
     }
 
-    public static final char START = 'S';
-    public static final char END = 'E';
-    public static final char WALL = '#';
-    public static final char EMPTY = '.';
     public static final char STEP = '@';
 
     public final char[][] matrix;
@@ -46,8 +45,8 @@ public class Maze <T extends Path> {
     public Maze(char[][] matrix) {
         this.matrix = matrix;
 
-        startCoordinate = findSymbol(START);
-        endCoordinate = findSymbol(END);
+        startCoordinate = MazeUtils.findSymbol(matrix, START);
+        endCoordinate = MazeUtils.findSymbol(matrix, END);
 
         leastKnownValues = new DirectedValues[matrix.length][matrix[0].length];
 
@@ -58,14 +57,6 @@ public class Maze <T extends Path> {
         }
     }
 
-    private Coordinate findSymbol(char symbol) {
-        for (int y = 0; y < matrix.length; y++) {
-            for (int x = 0; x < matrix[0].length; x++) {
-                if (matrix[y][x] == symbol) return new Coordinate(y, x);
-            }
-        }
-        throw new RuntimeException("can't find " + symbol);
-    }
 
     List<T> cheapestPaths;
     long cheapestPathValue;

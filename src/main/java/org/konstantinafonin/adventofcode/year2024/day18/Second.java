@@ -4,6 +4,7 @@ import common.Coordinate;
 import common.Output;
 import common.Resources;
 import common.maze.Maze;
+import common.maze.MazeUtils;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -92,7 +93,7 @@ public class Second {
 //        }
 
         private boolean isValidStep(Coordinate coordinate) {
-            return coordinate.isWithinMatix(matrix) && Coordinate.get(matrix, coordinate) != Maze.WALL;
+            return coordinate.isWithinMatix(matrix) && Coordinate.get(matrix, coordinate) != MazeUtils.WALL;
         }
     }
 
@@ -115,9 +116,9 @@ public class Second {
                 Coordinate currentCoordinate = new Coordinate(y, x);
                 char currentChar;
                 if (initialFallenBytes.contains(currentCoordinate)) {
-                    currentChar = Maze.WALL;
+                    currentChar = MazeUtils.WALL;
                 } else {
-                    currentChar = Maze.EMPTY;
+                    currentChar = MazeUtils.EMPTY;
                 }
                 Coordinate.set(field.matrix, currentCoordinate, currentChar);
             }
@@ -136,7 +137,7 @@ public class Second {
         do {
             nextFallenCoordinate = iterator.next();
             System.out.println("looking at " + nextFallenCoordinate);
-            Coordinate.set(field.matrix, nextFallenCoordinate, Maze.WALL);
+            Coordinate.set(field.matrix, nextFallenCoordinate, MazeUtils.WALL);
             field.calculateShortestDistances();
         } while (field.canReachEnd);
 
