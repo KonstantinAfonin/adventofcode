@@ -26,7 +26,7 @@ public class First {
         private long registerB;
         private long registerC;
 
-        private List<String> output;
+        private final List<String> output;
 
         private static final Map<Long, Instruction> instructions;
 

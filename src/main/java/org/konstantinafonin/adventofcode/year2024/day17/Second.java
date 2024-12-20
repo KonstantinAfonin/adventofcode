@@ -25,9 +25,7 @@ public class Second {
         private long registerB;
         private long registerC;
 
-        private List<String> output;
-
-        private List<String> targetOutput;
+        private final List<String> output;
 
         private static final Map<Long, Instruction> instructions;
 
@@ -72,9 +70,6 @@ public class Second {
             //System.out.printf("end state: A: %s, B: %s, C: %s, out: %s\n", registerA, registerB, registerC, output);
 
             return output.equals(targetOutput);
-        }
-
-        private void reset() {
         }
 
         private static long literal(long value) {

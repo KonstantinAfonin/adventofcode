@@ -3,7 +3,6 @@ package org.konstantinafonin.adventofcode.year2024.day18;
 import common.Coordinate;
 import common.Output;
 import common.Resources;
-import common.maze.Maze;
 import common.maze.MazeUtils;
 
 import java.util.Arrays;
@@ -30,7 +29,7 @@ public class Second {
         private boolean canReachEnd;
 
         public Field() {
-            matrix = new char[Field.HEIGHT][Field.WIDTH];;
+            matrix = new char[Field.HEIGHT][Field.WIDTH];
 
             startCoordinate = new Coordinate(0, 0);
             endCoordinate = new Coordinate(HEIGHT - 1, WIDTH - 1);

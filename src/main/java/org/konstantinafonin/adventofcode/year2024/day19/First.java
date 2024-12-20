@@ -43,7 +43,7 @@ public class First {
 
 
 
-    private static boolean canCombine(String pattern, List<String> towels, List<String> knownFailures) throws Exception {
+    private static boolean canCombine(String pattern, List<String> towels, List<String> knownFailures) {
 
         if (knownFailures.contains(pattern)) {
             return false;

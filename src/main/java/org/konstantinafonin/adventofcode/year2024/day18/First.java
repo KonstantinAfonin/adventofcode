@@ -26,7 +26,7 @@ public class First {
         private final Map<Coordinate, Long> shortestDistances;
 
         public Field() {
-            matrix = new char[Field.HEIGHT][Field.WIDTH];;
+            matrix = new char[Field.HEIGHT][Field.WIDTH];
 
             startCoordinate = new Coordinate(0, 0);
             endCoordinate = new Coordinate(HEIGHT - 1, WIDTH - 1);
