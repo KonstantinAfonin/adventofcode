@@ -4,6 +4,8 @@ import java.util.Objects;
 
 public class Coordinate {
 
+    public static final Coordinate ZERO = new Coordinate(0, 0);
+
     public static final Coordinate STEP_NORTH = new Coordinate(-1, 0);
     public static final Coordinate STEP_SOUTH = new Coordinate(1, 0);
     public static final Coordinate STEP_EAST = new Coordinate(0, 1);
