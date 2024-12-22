@@ -54,12 +54,10 @@ public class First {
 
     static class Robot {
         private final Keypad observableKeypad;
-        private Coordinate armCoordinate;
         private final Robot controllingRobot;
 
         public Robot(Keypad observableKeypad, Robot controllingRobot) {
             this.observableKeypad = observableKeypad;
-            armCoordinate = observableKeypad.initialCoordinate;
             this.controllingRobot = controllingRobot;
         }
 
