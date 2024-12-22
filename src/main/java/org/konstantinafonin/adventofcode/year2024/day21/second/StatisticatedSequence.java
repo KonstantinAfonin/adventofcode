@@ -35,14 +35,6 @@ public class StatisticatedSequence {
         return new StatisticatedSequence(modifiablePairs, head.firstSymbol, tail.lastSymbol);
     }
 
-    public static StatisticatedSequence concatenate(StatisticatedSequence head, char tail) {
-        Map<Link, Long> modifiablePairs = new HashMap<>(head.links);
-        Link connectingLink = new Link(head.lastSymbol, tail);
-        Maps.increment(modifiablePairs, connectingLink);
-
-        return new StatisticatedSequence(modifiablePairs, head.firstSymbol, tail);
-    }
-
     public long length() {
 
         // compensating for number of links is one less than number of elements
@@ -56,8 +48,12 @@ public class StatisticatedSequence {
 
     private static Map<Link, Long> stringToLinks(String sequence) {
 
-        if (sequence.length() < 2) {
+        if (sequence.length() < 1) {
             throw new RuntimeException("can't statisticate sequence " + sequence);
+        }
+
+        if (sequence.length() == 1) {
+            return Collections.emptyMap();
         }
 
         Map<Link, Long> pairs = new HashMap<>();

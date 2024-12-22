@@ -29,17 +29,7 @@ public class StatisticatedSequenceTest {
                 Map.of()
         );
     }
-
-    @Test(expected = RuntimeException.class)
-    public void testTooShort() {
-        assertStatisticatedSequence(
-                "A",
-                Map.of(
-                        new StatisticatedSequence.Link('A', 'A'), 1L
-                )
-        );
-    }
-
+    
     @Test
     public void testConcatenate() {
 
@@ -52,7 +42,7 @@ public class StatisticatedSequenceTest {
         Assert.assertEquals(expected, actual);
 
         expected = new StatisticatedSequence(">^>^^");
-        actual = StatisticatedSequence.concatenate(actual, '^');
+        actual = StatisticatedSequence.concatenate(actual, new StatisticatedSequence("^"));
 
         Assert.assertEquals(expected, actual);
     }
