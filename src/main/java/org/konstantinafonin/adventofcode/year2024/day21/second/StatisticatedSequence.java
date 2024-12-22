@@ -35,6 +35,17 @@ public class StatisticatedSequence {
         return new StatisticatedSequence(modifiablePairs, head.firstSymbol, tail.lastSymbol);
     }
 
+    public static StatisticatedSequence multiply(StatisticatedSequence statisticatedSequence, long multiplier) {
+
+        StatisticatedSequence result = statisticatedSequence;
+
+        for (int i = 0; i < multiplier - 1; i++) {
+            result = concatenate(result, statisticatedSequence);
+        }
+
+        return result;
+    }
+
     public long length() {
 
         // compensating for number of links is one less than number of elements
