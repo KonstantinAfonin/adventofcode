@@ -41,21 +41,19 @@ public class Keypad {
     }
 
     public final char[][] matrix;
-    public final Coordinate initialCoordinate;
     public final String type;
 
-    public Keypad(char[][] matrix, Coordinate initialCoordinate, String type) {
+    public Keypad(char[][] matrix, String type) {
         this.matrix = matrix;
-        this.initialCoordinate = initialCoordinate;
         this.type = type;
     }
 
     public static Keypad numericKeypad() {
-        return new Keypad(asCharMatrix(NUMERIC_KEYPAD), new Coordinate(3, 2), NUMERIC_TYPE);
+        return new Keypad(asCharMatrix(NUMERIC_KEYPAD), NUMERIC_TYPE);
     }
 
     public static Keypad directionalKeypad() {
-        return new Keypad(asCharMatrix(DIRECTIONAL_KEYPAD), new Coordinate(0, 2), DIRECTIONAL_TYPE);
+        return new Keypad(asCharMatrix(DIRECTIONAL_KEYPAD), DIRECTIONAL_TYPE);
     }
 
 
