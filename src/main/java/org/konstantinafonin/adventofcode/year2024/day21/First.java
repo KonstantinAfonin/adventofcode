@@ -1,4 +1,4 @@
-package org.konstantinafonin.adventofcode.year2024.day21.first;
+package org.konstantinafonin.adventofcode.year2024.day21;
 
 import common.CharMatrix;
 import common.Coordinate;
