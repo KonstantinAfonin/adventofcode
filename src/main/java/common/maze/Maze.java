@@ -1,5 +1,6 @@
 package common.maze;
 
+import common.CharMatrix;
 import common.Coordinate;
 import common.Output;
 
@@ -45,8 +46,8 @@ public class Maze <T extends Path> {
     public Maze(char[][] matrix) {
         this.matrix = matrix;
 
-        startCoordinate = MazeUtils.findSymbol(matrix, START);
-        endCoordinate = MazeUtils.findSymbol(matrix, END);
+        startCoordinate = CharMatrix.findSymbol(matrix, START);
+        endCoordinate = CharMatrix.findSymbol(matrix, END);
 
         leastKnownValues = new DirectedValues[matrix.length][matrix[0].length];
 

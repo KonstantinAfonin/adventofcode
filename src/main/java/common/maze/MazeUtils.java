@@ -5,6 +5,8 @@ import common.Coordinate;
 import java.util.HashMap;
 import java.util.Map;
 
+import static common.CharMatrix.findSymbol;
+
 public class MazeUtils {
 
     public static final char START = 'S';
@@ -51,15 +53,6 @@ public class MazeUtils {
 
     public static Coordinate findEnd(char[][] matrix) {
         return findSymbol(matrix, END);
-    }
-
-    public static Coordinate findSymbol(char[][] matrix, char symbol) {
-        for (int y = 0; y < matrix.length; y++) {
-            for (int x = 0; x < matrix[0].length; x++) {
-                if (matrix[y][x] == symbol) return new Coordinate(y, x);
-            }
-        }
-        throw new RuntimeException("can't find " + symbol);
     }
 
 }
