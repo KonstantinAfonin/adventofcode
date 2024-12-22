@@ -7,6 +7,7 @@ import common.Resources;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -32,37 +33,56 @@ public class Keypad {
             Coordinate.STEP_WEST, '<'
     );
 
+    private static final String NUMERIC_TYPE = "NUMERIC";
+    private static final String DIRECTIONAL_TYPE = "DIRECTIONAL";
+
     private static char[][] asCharMatrix(String string) {
         return Resources.asCharMatrix(Arrays.stream(string.split("\n")).map(String::trim).toArray(String[]::new));
     }
 
     public final char[][] matrix;
     public final Coordinate initialCoordinate;
+    public final String type;
 
-    public Keypad(char[][] matrix, Coordinate initialCoordinate) {
+    public Keypad(char[][] matrix, Coordinate initialCoordinate, String type) {
         this.matrix = matrix;
         this.initialCoordinate = initialCoordinate;
+        this.type = type;
     }
 
     public static Keypad numericKeypad() {
-        return new Keypad(asCharMatrix(NUMERIC_KEYPAD), new Coordinate(3, 2));
+        return new Keypad(asCharMatrix(NUMERIC_KEYPAD), new Coordinate(3, 2), NUMERIC_TYPE);
     }
 
     public static Keypad directionalKeypad() {
-        return new Keypad(asCharMatrix(DIRECTIONAL_KEYPAD), new Coordinate(0, 2));
+        return new Keypad(asCharMatrix(DIRECTIONAL_KEYPAD), new Coordinate(0, 2), DIRECTIONAL_TYPE);
     }
 
-    // TODO -- cache can be introduced here
+
+    public static final Map<String, List<String>> DIRECTIONAL_SEQUENCES_CACHE = new HashMap<>();
+
     public static List<String> getPushDirectionalSequences(Keypad keypad, char moveFromChar, char pushAtChar) {
+
+        String key = keypad.type + "-" + moveFromChar + "-" + pushAtChar;
+
+        if (DIRECTIONAL_SEQUENCES_CACHE.containsKey(key)) {
+            return DIRECTIONAL_SEQUENCES_CACHE.get(key);
+        }
 
         Coordinate moveFrom = CharMatrix.findSymbol(keypad.matrix, moveFromChar);
         Coordinate pushAt = CharMatrix.findSymbol(keypad.matrix, pushAtChar);
 
+        List<String> result;
+
         if (moveFrom.equals(pushAt)) {
-            return Collections.singletonList("A");
+            result = Collections.singletonList("A");
+        } else {
+            result = getPushDirectionalSequences(keypad, moveFrom, pushAt, "");
         }
 
-        return getPushDirectionalSequences(keypad, moveFrom, pushAt, "");
+        DIRECTIONAL_SEQUENCES_CACHE.put(key, result);
+
+        return result;
     }
 
     public static List<String> getPushDirectionalSequences(Keypad keypad, Coordinate currentCoordinate, Coordinate pushCoordinate, String resultSoFar) {
