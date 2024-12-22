@@ -8,8 +8,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class Keypad {
 
@@ -57,9 +59,9 @@ public class Keypad {
     }
 
 
-    public static final Map<String, List<String>> DIRECTIONAL_SEQUENCES_CACHE = new HashMap<>();
+    public static final Map<String, Set<String>> DIRECTIONAL_SEQUENCES_CACHE = new HashMap<>();
 
-    public static List<String> getPushDirectionalSequences(Keypad keypad, char moveFromChar, char pushAtChar) {
+    public static Set<String> getPushDirectionalSequences(Keypad keypad, char moveFromChar, char pushAtChar) {
 
         String key = keypad.type + "-" + moveFromChar + "-" + pushAtChar;
 
@@ -70,10 +72,10 @@ public class Keypad {
         Coordinate moveFrom = CharMatrix.findSymbol(keypad.matrix, moveFromChar);
         Coordinate pushAt = CharMatrix.findSymbol(keypad.matrix, pushAtChar);
 
-        List<String> result;
+        Set<String> result;
 
         if (moveFrom.equals(pushAt)) {
-            result = Collections.singletonList("A");
+            result = Collections.singleton("A");
         } else {
             result = getPushDirectionalSequences(keypad, moveFrom, pushAt, "");
         }
@@ -83,9 +85,9 @@ public class Keypad {
         return result;
     }
 
-    public static List<String> getPushDirectionalSequences(Keypad keypad, Coordinate currentCoordinate, Coordinate pushCoordinate, String resultSoFar) {
+    public static Set<String> getPushDirectionalSequences(Keypad keypad, Coordinate currentCoordinate, Coordinate pushCoordinate, String resultSoFar) {
 
-        List<String> result = new ArrayList<>();
+        Set<String> result = new HashSet<>();
         int currentDistance = currentCoordinate.distance(pushCoordinate);
 
         for (Coordinate step : Coordinate.VECTORS) {
@@ -95,7 +97,7 @@ public class Keypad {
             Coordinate withStep = currentCoordinate.add(step);
 
             if (withStep.equals(pushCoordinate)) {
-                return Collections.singletonList(resultWithStep + Keypad.A);
+                return Collections.singleton(resultWithStep + Keypad.A);
             }
 
             int newDistance = withStep.distance(pushCoordinate);

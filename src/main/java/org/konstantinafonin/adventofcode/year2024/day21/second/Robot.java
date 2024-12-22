@@ -1,24 +1,37 @@
 package org.konstantinafonin.adventofcode.year2024.day21.second;
 
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 public class Robot {
     private final Keypad observableKeypad;
     private final Robot controllingRobot;
+    private final int robotNumber;
 
-    public Robot(Keypad observableKeypad, Robot controllingRobot) {
+    public Robot(Keypad observableKeypad, Robot controllingRobot, int robotNumber) {
         this.observableKeypad = observableKeypad;
         this.controllingRobot = controllingRobot;
+        this.robotNumber = robotNumber;
     }
 
-    public List<StatisticatedSequence> getShortestDirectionalSequences(StatisticatedSequence observingKeypadSequence) {
+    private Map<StatisticatedSequence, Set<StatisticatedSequence>> cache = new HashMap<>();
 
-        List<String> pushFirstSequences = Keypad.getPushDirectionalSequences(observableKeypad, Keypad.A, observingKeypadSequence.firstSymbol);
+    public Set<StatisticatedSequence> getShortestDirectionalSequences(StatisticatedSequence observingKeypadSequence) throws Exception {
 
-        List<StatisticatedSequence> result = new ArrayList<>(toStatisticatedSequenceList(pushFirstSequences));
+        if (cache.containsKey(observingKeypadSequence)) {
+            return cache.get(observingKeypadSequence);
+        }
+
+        Set<String> pushFirstSequences = Keypad.getPushDirectionalSequences(observableKeypad, Keypad.A, observingKeypadSequence.firstSymbol);
+
+        Set<StatisticatedSequence> result = new HashSet<>(toStatisticatedSequenceSet(pushFirstSequences));
 
         for (Map.Entry<StatisticatedSequence.Link, Long> entry : observingKeypadSequence.links.entrySet()) {
 
@@ -26,7 +39,7 @@ public class Robot {
             Long numberOfLinks = entry.getValue();
 
 
-            List<StatisticatedSequence> pushOptions = toStatisticatedSequenceList(
+            Set<StatisticatedSequence> pushOptions = toStatisticatedSequenceSet(
                     Keypad.getPushDirectionalSequences(observableKeypad, link.left(), link.right())
             );
 
@@ -43,33 +56,53 @@ public class Robot {
         }
 
         if (controllingRobot != null) {
-            List<StatisticatedSequence> controllingRobotResults = new ArrayList<>();
+
+            //System.out.println("trying robot " + robotNumber + " with " + result.size() + " options");
+
+            Set<StatisticatedSequence> controllingRobotResults = new HashSet<>();
             for (StatisticatedSequence sequenceFromResult : result) {
+
+                //System.out.println("going down to robot number " + controllingRobot.robotNumber);
                 controllingRobotResults.addAll(controllingRobot.getShortestDirectionalSequences(sequenceFromResult));
             }
 
             result = controllingRobotResults;
         }
 
-        result.sort(Comparator.comparingLong(StatisticatedSequence::length));
+        Set<StatisticatedSequence> shortestSequences = getShortestSequences(result);
 
-        long currentShortestResult = Long.MAX_VALUE;
+        cache.put(observingKeypadSequence, shortestSequences);
 
-        int truncateFrom = result.size();
-
-        for (int i = 0; i < result.size(); i++) {
-            long currentLength = result.get(i).length();
-            if (currentLength > currentShortestResult) {
-                truncateFrom = i;
-            } else {
-                currentShortestResult = currentLength;
-            }
-        }
-
-        return result.subList(0, truncateFrom);
+        return shortestSequences;
     }
 
-    private List<StatisticatedSequence> toStatisticatedSequenceList(List<String> sequenceStrings) {
-        return sequenceStrings.stream().map(StatisticatedSequence::new).toList();
+    private Set<StatisticatedSequence> getShortestSequences(Set<StatisticatedSequence> statisticatedSequences) {
+
+        TreeSet<StatisticatedSequence> treeSet = new TreeSet<>(statisticatedSequences);
+
+        long currentMinimumLength = Long.MAX_VALUE;
+
+        Iterator<StatisticatedSequence> iterator = treeSet.iterator();
+
+        Set<StatisticatedSequence> result = new HashSet<>();
+
+        StatisticatedSequence currentSequence = iterator.next();
+
+        while (currentSequence.length() < currentMinimumLength) {
+            result.add(currentSequence);
+            currentMinimumLength = currentSequence.length();
+            if (iterator.hasNext()) {
+                currentSequence = iterator.next();
+            } else {
+                break;
+            }
+
+        }
+
+        return result;
+    }
+
+    private Set<StatisticatedSequence> toStatisticatedSequenceSet(Set<String> sequenceStrings) {
+        return sequenceStrings.stream().map(StatisticatedSequence::new).collect(Collectors.toSet());
     }
 }

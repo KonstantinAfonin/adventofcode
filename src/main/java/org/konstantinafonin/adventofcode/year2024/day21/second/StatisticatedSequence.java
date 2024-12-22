@@ -3,11 +3,12 @@ package org.konstantinafonin.adventofcode.year2024.day21.second;
 import common.Maps;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-public class StatisticatedSequence {
+public class StatisticatedSequence implements Comparable<StatisticatedSequence> {
 
     public record Link(char left, char right) {}
 
@@ -26,24 +27,32 @@ public class StatisticatedSequence {
     }
 
     public static StatisticatedSequence concatenate(StatisticatedSequence head, StatisticatedSequence tail) {
-        Map<Link, Long> modifiablePairs = new HashMap<>(head.links);
-        Maps.addAll(modifiablePairs, tail.links);
+        Map<Link, Long> modifiableLinks = new HashMap<>(head.links);
+        Maps.addAll(modifiableLinks, tail.links);
 
         Link connectingLink = new Link(head.lastSymbol, tail.firstSymbol);
-        Maps.increment(modifiablePairs, connectingLink);
+        Maps.increment(modifiableLinks, connectingLink);
 
-        return new StatisticatedSequence(modifiablePairs, head.firstSymbol, tail.lastSymbol);
+        return new StatisticatedSequence(modifiableLinks, head.firstSymbol, tail.lastSymbol);
     }
 
     public static StatisticatedSequence multiply(StatisticatedSequence statisticatedSequence, long multiplier) {
 
-        StatisticatedSequence result = statisticatedSequence;
+        Map<Link, Long> modifiableLinks = new HashMap<>();
 
-        for (int i = 0; i < multiplier - 1; i++) {
-            result = concatenate(result, statisticatedSequence);
+        for (Map.Entry<Link, Long> entry : statisticatedSequence.links.entrySet()) {
+            modifiableLinks.put(entry.getKey(), entry.getValue() * multiplier);
         }
 
-        return result;
+        Link connectingLink = new Link(statisticatedSequence.lastSymbol, statisticatedSequence.firstSymbol);
+        modifiableLinks.put(connectingLink, multiplier - 1);
+
+        return new StatisticatedSequence(modifiableLinks, statisticatedSequence.firstSymbol, statisticatedSequence.lastSymbol);
+    }
+
+    @Override
+    public int compareTo(StatisticatedSequence o) {
+        return Long.compare(length(), o.length());
     }
 
     public long length() {
