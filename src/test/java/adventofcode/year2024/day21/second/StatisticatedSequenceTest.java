@@ -29,7 +29,7 @@ public class StatisticatedSequenceTest {
                 Map.of()
         );
     }
-    
+
     @Test
     public void testConcatenate() {
 
@@ -43,6 +43,11 @@ public class StatisticatedSequenceTest {
 
         expected = new StatisticatedSequence(">^>^^");
         actual = StatisticatedSequence.concatenate(actual, new StatisticatedSequence("^"));
+
+        Assert.assertEquals(expected, actual);
+
+        expected = new StatisticatedSequence("A>^>^^");
+        actual = StatisticatedSequence.concatenate(new StatisticatedSequence("A"), actual);
 
         Assert.assertEquals(expected, actual);
     }
