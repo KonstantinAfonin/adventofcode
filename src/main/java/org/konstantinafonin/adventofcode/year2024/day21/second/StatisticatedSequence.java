@@ -16,6 +16,8 @@ public class StatisticatedSequence implements Comparable<StatisticatedSequence> 
     public final char firstSymbol;
     public final char lastSymbol;
 
+//    public String debugView;
+
     public StatisticatedSequence(String sequence) {
         this(stringToLinks(sequence), sequence.charAt(0), sequence.charAt(sequence.length() - 1));
     }
@@ -24,6 +26,7 @@ public class StatisticatedSequence implements Comparable<StatisticatedSequence> 
         this.links = Collections.unmodifiableMap(links);
         this.firstSymbol = firstSymbol;
         this.lastSymbol = lastSymbol;
+//        this.debugView = debugView;
     }
 
     public static StatisticatedSequence concatenate(StatisticatedSequence head, StatisticatedSequence tail) {
@@ -36,7 +39,17 @@ public class StatisticatedSequence implements Comparable<StatisticatedSequence> 
         return new StatisticatedSequence(modifiableLinks, head.firstSymbol, tail.lastSymbol);
     }
 
+    public static void main(String[] args) {
+        StatisticatedSequence first = new StatisticatedSequence("v<<A>^>A<A>A");
+        StatisticatedSequence second = new StatisticatedSequence("<Av>A<^A>A");
+        System.out.println(StatisticatedSequence.concatenate(first, second));
+    }
+
     public static StatisticatedSequence multiply(StatisticatedSequence statisticatedSequence, long multiplier) {
+
+        if (multiplier == 1) {
+            return statisticatedSequence;
+        }
 
         Map<Link, Long> modifiableLinks = new HashMap<>();
 
@@ -47,7 +60,14 @@ public class StatisticatedSequence implements Comparable<StatisticatedSequence> 
         Link connectingLink = new Link(statisticatedSequence.lastSymbol, statisticatedSequence.firstSymbol);
         modifiableLinks.put(connectingLink, multiplier - 1);
 
-        return new StatisticatedSequence(modifiableLinks, statisticatedSequence.firstSymbol, statisticatedSequence.lastSymbol);
+//        String resultDebugView = statisticatedSequence.debugView;
+
+//        for (int i = 0; i < multiplier - 1; i++) {
+//            resultDebugView = resultDebugView + statisticatedSequence.debugView;
+//        }
+
+        StatisticatedSequence result = new StatisticatedSequence(modifiableLinks, statisticatedSequence.firstSymbol, statisticatedSequence.lastSymbol);
+        return result;
     }
 
     @Override

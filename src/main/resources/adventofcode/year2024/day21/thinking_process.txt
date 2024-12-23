@@ -1,0 +1,27 @@
+v<<A>^>A (A - 0) <A>A (0 - 2) <Av>A<^A>Av<AAA^>A - mine
+v<<A>>^A (A - 0) <A>A (0 - 2) vA<^AA>A<vAAA>^A - ethalon
+
+
+result = v<-<-A>-^->-A<-A>-A<-A-v->-A<-^-A>-A
+wrong length debugView length: 22 links
+{Link[left=<, right=<]=1 -
+Link[left=>, right=^]=1, -
+Link[left=^, right=>]=1, -
+Link[left=<, right=^]=1, -
+Link[left=>, right=A]=4, -
+Link[left=^, right=A]=1, -
+Link[left=<, right=A]=3, -
+Link[left=A, right=v]=1, -
+Link[left=v, right=<]=1, -
+Link[left=v, right=>]=1, -
+Link[left=A, right=<]=2,
+Link[left=A, right=>]=3} links' length 21 after Link[left=2, right=9] in robot 0
+
+
+  if (controllingRobot != null) {
+                System.out.println("asking robot " + controllingRobot.robotNumber + " about " + statisticatedSequence);
+                result.add(controllingRobot.getShortestDirectionalSequence(statisticatedSequence));
+            } else {
+                result.add(statisticatedSequence);
+            }
+        }

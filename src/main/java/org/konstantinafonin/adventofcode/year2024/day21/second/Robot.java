@@ -1,10 +1,8 @@
 package org.konstantinafonin.adventofcode.year2024.day21.second;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -21,17 +19,21 @@ public class Robot {
         this.robotNumber = robotNumber;
     }
 
-    private Map<StatisticatedSequence, Set<StatisticatedSequence>> cache = new HashMap<>();
+    private Map<StatisticatedSequence, StatisticatedSequence> cache = new HashMap<>();
 
-    public Set<StatisticatedSequence> getShortestDirectionalSequences(StatisticatedSequence observingKeypadSequence) throws Exception {
+    public StatisticatedSequence getShortestDirectionalSequence(StatisticatedSequence observingKeypadSequence) throws Exception {
 
         if (cache.containsKey(observingKeypadSequence)) {
             return cache.get(observingKeypadSequence);
         }
 
         Set<String> pushFirstSequences = Keypad.getPushDirectionalSequences(observableKeypad, Keypad.A, observingKeypadSequence.firstSymbol);
+        //System.out.println("pushFirstSequences = " + pushFirstSequences + " in robot " + robotNumber + " (go from A to " + observingKeypadSequence.firstSymbol + " and push)");
 
-        Set<StatisticatedSequence> result = new HashSet<>(toStatisticatedSequenceSet(pushFirstSequences));
+        //System.out.println("searching for globally shortest sequences for " + pushFirstSequences + " in robot " + robotNumber);
+        StatisticatedSequence result = getGloballyShortestSequence(new HashSet<>(toStatisticatedSequenceSet(pushFirstSequences)));
+
+        //System.out.println("result (contains only push first sequence from A to " + observingKeypadSequence.firstSymbol + ") = " + result + " in robot " + robotNumber);
 
         for (Map.Entry<StatisticatedSequence.Link, Long> entry : observingKeypadSequence.links.entrySet()) {
 
@@ -43,37 +45,43 @@ public class Robot {
                     Keypad.getPushDirectionalSequences(observableKeypad, link.left(), link.right())
             );
 
-            List<StatisticatedSequence> newResult = new ArrayList<>();
-                for (StatisticatedSequence sequenceFromResult : result) {
-                    for (StatisticatedSequence pushOption : pushOptions) {
-                        // order doesn't matter as all directional sequences end with A
-                        newResult.add(StatisticatedSequence.concatenate(sequenceFromResult, StatisticatedSequence.multiply(pushOption, numberOfLinks)));
-                    }
-                }
+            //System.out.println("pushOptions = " + pushOptions + " for " + link + " in robot " + robotNumber);
 
-                result.clear();
-                result.addAll(newResult);
+            StatisticatedSequence globallyShortestSequence = getGloballyShortestSequence(pushOptions);
+
+            //System.out.println("globallyShortestSequence = " + globallyShortestSequence + " for entry " + entry.getKey() + ", multiplier " + entry.getValue() + " in robot " + robotNumber);
+
+            StatisticatedSequence multiply = StatisticatedSequence.multiply(globallyShortestSequence, numberOfLinks);
+//            System.out.println("multiply = " + multiply);
+//            System.out.println("result before concatenation = " + result);
+            result = StatisticatedSequence.concatenate(result, multiply);
+
+//            System.out.println("result = " + result + " after " + link + " in robot " + robotNumber);
         }
 
-        if (controllingRobot != null) {
+        cache.put(observingKeypadSequence, result);
 
-            //System.out.println("trying robot " + robotNumber + " with " + result.size() + " options");
+//        System.out.println("FINAL result = " + result + " for observing keypad sequence " + observingKeypadSequence + " in robot " + robotNumber);
 
-            Set<StatisticatedSequence> controllingRobotResults = new HashSet<>();
-            for (StatisticatedSequence sequenceFromResult : result) {
+        return result;
+    }
 
-                //System.out.println("going down to robot number " + controllingRobot.robotNumber);
-                controllingRobotResults.addAll(controllingRobot.getShortestDirectionalSequences(sequenceFromResult));
+    private StatisticatedSequence getGloballyShortestSequence(Set<StatisticatedSequence> statisticatedSequences) throws Exception {
+
+        Set<StatisticatedSequence> result = new HashSet<>();
+
+        for (StatisticatedSequence statisticatedSequence : statisticatedSequences) {
+            if (controllingRobot != null) {
+                //System.out.println("asking robot " + controllingRobot.robotNumber + " about " + statisticatedSequence);
+                result.add(controllingRobot.getShortestDirectionalSequence(statisticatedSequence));
+            } else {
+                result.add(statisticatedSequence);
             }
-
-            result = controllingRobotResults;
         }
 
-        Set<StatisticatedSequence> shortestSequences = getShortestSequences(result);
+//        System.out.println("result in getGloballyShortestSequences = " + result + " for " + statisticatedSequences + " in robot " + robotNumber);
 
-        cache.put(observingKeypadSequence, shortestSequences);
-
-        return shortestSequences;
+        return getShortestSequences(result).iterator().next();
     }
 
     private Set<StatisticatedSequence> getShortestSequences(Set<StatisticatedSequence> statisticatedSequences) {
@@ -98,6 +106,8 @@ public class Robot {
             }
 
         }
+
+        //System.out.println("shortestSequences = " + result + " for " + statisticatedSequences);
 
         return result;
     }

@@ -3,13 +3,12 @@ package org.konstantinafonin.adventofcode.year2024.day21.second;
 import common.Resources;
 
 import java.util.Arrays;
-import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class Second {
 
-    private static final int INTERMEDIATE_ROBOTS_NUMBER = 2;
+    private static final int INTERMEDIATE_ROBOTS_NUMBER = 25;
 
     public static void main(String[] args) throws Exception {
         String[] lines = Resources.readLines("adventofcode/year2024/day21/input_second.txt");
@@ -19,20 +18,22 @@ public class Second {
 
         Robot currentRobot = null;
 
-        for (int i = 0; i < INTERMEDIATE_ROBOTS_NUMBER; i++) {
+        for (int i = INTERMEDIATE_ROBOTS_NUMBER; i > 0; i--) {
             currentRobot = new Robot(Keypad.directionalKeypad(), currentRobot, i);
         }
-        Robot robotAtTheDoor = new Robot(Keypad.numericKeypad(), currentRobot, 26);
+        Robot robotAtTheDoor = new Robot(Keypad.numericKeypad(), currentRobot, 0);
 
         for (String code : lines) {
             long numericPart = numericPart(code);
 
-            Set<StatisticatedSequence> shortestSequences = robotAtTheDoor.getShortestDirectionalSequences(new StatisticatedSequence(code));
+            StatisticatedSequence shortestSequence = robotAtTheDoor.getShortestDirectionalSequence(new StatisticatedSequence(code));
 
             System.out.println("code = " + code);
             System.out.println("numericPart = " + numericPart);
+            long shortestSequenceLengh = shortestSequence.length();
+            System.out.println("shortestSequenceLengh = " + shortestSequenceLengh);
 
-            result += shortestSequences.iterator().next().length() * numericPart;
+            result += shortestSequenceLengh * numericPart;
         }
 
         System.out.println("result = " + result);

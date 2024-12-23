@@ -1,0 +1,82 @@
+Arrays.asList(lines) = [029A]
+pushFirstSequences = [<A] in robot 0 (go from A to 0 and push)
+searching for globally shortest sequences for [<A] in robot 0
+pushFirstSequences = [<v<A, v<<A] in robot 1 (go from A to < and push)
+searching for globally shortest sequences for [<v<A, v<<A] in robot 1
+result (contains only push first sequence from A to <) = v<<A in robot 1
+pushOptions = [>^>A, >>^A] for Link[left=<, right=A] in robot 1
+globallyShortestSequence = >^>A for entry Link[left=<, right=A], multiplier 1 in robot 1
+multiply = >^>A
+result before concatenation = v<<A
+result = v<<A>^>A after Link[left=<, right=A] in robot 1
+FINAL result = v<<A>^>A for observing keypad sequence <A in robot 1
+result (contains only push first sequence from A to 0) = v<<A>^>A in robot 0
+pushOptions = [^A] for Link[left=0, right=2] in robot 0
+pushFirstSequences = [<A] in robot 1 (go from A to ^ and push)
+searching for globally shortest sequences for [<A] in robot 1
+result (contains only push first sequence from A to ^) = <A in robot 1
+pushOptions = [>A] for Link[left=^, right=A] in robot 1
+globallyShortestSequence = >A for entry Link[left=^, right=A], multiplier 1 in robot 1
+multiply = >A
+result before concatenation = <A
+result = <A>A after Link[left=^, right=A] in robot 1
+FINAL result = <A>A for observing keypad sequence ^A in robot 1
+globallyShortestSequence = <A>A for entry Link[left=0, right=2], multiplier 1 in robot 0
+multiply = <A>A
+result before concatenation = v<<A>^>A
+result = v<<A>^>A<A>A after Link[left=0, right=2] in robot 0
+
+pushOptions = [^>^A, >^^A, ^^>A] for Link[left=2, right=9] in robot 0
+
+--- right up to here
+
+pushFirstSequences = [<A] in robot 1 (go from A to ^ and push)
+searching for globally shortest sequences for [<A] in robot 1
+result (contains only push first sequence from A to ^) = <A in robot 1
+pushOptions = [v>A, >vA] for Link[left=^, right=>] in robot 1
+globallyShortestSequence = v>A for entry Link[left=^, right=>], multiplier 1 in robot 1
+multiply = v>A
+result before concatenation = <A
+result = <Av>A after Link[left=^, right=>] in robot 1
+pushOptions = [<^A, ^<A] for Link[left=>, right=^] in robot 1
+globallyShortestSequence = <^A for entry Link[left=>, right=^], multiplier 1 in robot 1
+multiply = <^A
+result before concatenation = <Av>A
+result = <Av>A<^A after Link[left=>, right=^] in robot 1
+pushOptions = [>A] for Link[left=^, right=A] in robot 1
+globallyShortestSequence = >A for entry Link[left=^, right=A], multiplier 1 in robot 1
+multiply = >A
+result before concatenation = <Av>A<^A
+result = <Av>A<^A>A after Link[left=^, right=A] in robot 1
+FINAL result = <Av>A<^A>A for observing keypad sequence ^>^A in robot 1
+globallyShortestSequence = <Av>A<^A>A for entry Link[left=2, right=9], multiplier 1 in robot 0
+
+--- something is wrong here
+
+multiply = <Av>A<^A>A
+result before concatenation = v<<A>^>A<A>A
+result = v<<A>^>A<A>A<Av>A<^A>A after Link[left=2, right=9] in robot 0
+pushOptions = [vvvA] for Link[left=9, right=A] in robot 0
+pushFirstSequences = [<vA, v<A] in robot 1 (go from A to v and push)
+searching for globally shortest sequences for [<vA, v<A] in robot 1
+result (contains only push first sequence from A to v) = v<A in robot 1
+pushOptions = [A] for Link[left=v, right=v] in robot 1
+globallyShortestSequence = A for entry Link[left=v, right=v], multiplier 2 in robot 1
+multiply = AA
+result before concatenation = v<A
+result = v<AAA after Link[left=v, right=v] in robot 1
+pushOptions = [^>A, >^A] for Link[left=v, right=A] in robot 1
+globallyShortestSequence = ^>A for entry Link[left=v, right=A], multiplier 1 in robot 1
+multiply = ^>A
+result before concatenation = v<AAA
+result = v<AAA^>A after Link[left=v, right=A] in robot 1
+FINAL result = v<AAA^>A for observing keypad sequence vvvA in robot 1
+globallyShortestSequence = v<AAA^>A for entry Link[left=9, right=A], multiplier 1 in robot 0
+multiply = v<AAA^>A
+result before concatenation = v<<A>^>A<A>A<Av>A<^A>A
+result = v<<A>^>A<A>A<Av>A<^A>Av<AAA^>A after Link[left=9, right=A] in robot 0
+FINAL result = v<<A>^>A<A>A<Av>A<^A>Av<AAA^>A for observing keypad sequence 029A in robot 0
+code = 029A
+numericPart = 29
+shortestSequenceLengh = 30
+result = 870
