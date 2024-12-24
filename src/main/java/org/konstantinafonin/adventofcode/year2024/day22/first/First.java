@@ -1,6 +1,7 @@
 package org.konstantinafonin.adventofcode.year2024.day22.first;
 
 import common.Resources;
+import org.konstantinafonin.adventofcode.year2024.day22.Secret;
 
 public class First {
 

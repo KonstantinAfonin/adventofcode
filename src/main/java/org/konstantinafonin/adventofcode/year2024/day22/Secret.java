@@ -1,4 +1,4 @@
-package org.konstantinafonin.adventofcode.year2024.day22.first;
+package org.konstantinafonin.adventofcode.year2024.day22;
 
 public class Secret {
     public static long nextSecret(long secret) {
@@ -27,7 +27,11 @@ public class Secret {
 
         return secret;
     }
-
+    
+    public static long price(long secret) {
+        return secret % 10;
+    }
+    
     private static long mix(long secret, long ingredient) {
         return secret ^ ingredient;
     }
@@ -35,10 +39,14 @@ public class Secret {
     private static long prune(long secret) {
         return secret % 16777216L;
     }
-
+    
+    
     public static void main(String[] args) {
         System.out.println(mix(42, 15));
         System.out.println(prune(100000000));
         System.out.println("nextSecret(123) = " + nextSecret(123));
+
+        System.out.println("price(123) = " + price(123));
+        System.out.println("price(16495136) = " + price(16495136));
     }
 }

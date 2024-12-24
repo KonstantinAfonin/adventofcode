@@ -2,7 +2,7 @@ package adventofcode.year2024.day22.first;
 
 import org.junit.Assert;
 import org.junit.Test;
-import org.konstantinafonin.adventofcode.year2024.day22.first.Secret;
+import org.konstantinafonin.adventofcode.year2024.day22.Secret;
 
 import java.util.ArrayList;
 import java.util.Arrays;
