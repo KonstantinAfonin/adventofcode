@@ -1,0 +1,53 @@
+found index.js accidentally
+
+LAST OUTPUT:
+
+/Library/Java/JavaVirtualMachines/jdk-17.0.5.jdk/Contents/Home/bin/java -javaagent:/Applications/IntelliJ IDEA.app/Contents/lib/idea_rt.jar=51495:/Applications/IntelliJ IDEA.app/Contents/bin -Dfile.encoding=UTF-8 -classpath /Users/konstantinafonin/__/PROJECTS/GITHUB/adventofcode/target/classes:/Users/konstantinafonin/.m2/repository/org/json/json/20240303/json-20240303.jar org.konstantinafonin.hackthebank.year2024.door7.FilesFetcher
+response for index.js:
+<pre>const express = require('express');
+const bodyParser = require('body-parser');
+const fs = require('fs'); // Required for file system access
+const path = require('path'); // Recommended for safely handling file paths
+const axios = require('axios');
+const app = express();
+const PORT = 3006;
+
+app.use(bodyParser.urlencoded({ extended: true }));
+app.set('view engine', 'ejs');
+app.set('views', './views');
+
+// Home route with form
+app.get('/', (req, res) => {
+    res.render('index');
+});
+
+// Route to handle form submission
+app.post('/fetch', async (req, res) => {
+    const url = req.body.url;
+    try {
+        if (url.startsWith('file://')) {
+            // Strip the file:// prefix and sanitize the path
+            const filePath = url.slice(7);
+            // Optional: further validate the file path to restrict access to specific directories
+            const data = fs.readFileSync(filePath, 'utf8'); // Use synchronous read for simplicity in this example
+            res.send(`<pre>${data}</pre>`);
+        } else {
+            const response = await axios.get(url);
+            res.send(`<pre>${response.data}</pre>`);
+        }
+    } catch (error) {
+        res.send(`Failed to fetch data. Please check the URL and try again. Error: ${error.message}`);
+    }
+});
+
+app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+});
+
+// Flag might be somewhere else on this machine, think of directories etc....</pre>
+
+response for /etc/flag.txt:
+<pre>flag{RudulphGotSnubbed!}</pre>
+
+
+Process finished with exit code 0
