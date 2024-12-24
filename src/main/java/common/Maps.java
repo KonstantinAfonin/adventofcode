@@ -30,8 +30,7 @@ public class Maps {
         }
     }
 
-    /* ********** INTERNAL *********** */
-    private static <K> void add(Map<K, Long> modifiableMap, K key, Long value) {
+    public static <K> void add(Map<K, Long> modifiableMap, K key, Long value) {
         modifiableMap.putIfAbsent(key, 0L);
         modifiableMap.put(key, modifiableMap.get(key) + value);
     }
