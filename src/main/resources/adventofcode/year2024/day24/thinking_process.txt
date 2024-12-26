@@ -1,0 +1,28 @@
+    // TODO algorithm:
+    // - move from the lowest z0 til z45
+    // - for each zN calculate the set of switches which produce the right output
+    // - when go to the next level:
+    // -- input to the next level: configuration of outputs (which gates they belong), those outputs which can still be touched, number of switches spent
+    // condition for the good result: the output is correct, all 4 switches has been spent
+    // end condition: wrong result and no more configuration to go with
+
+    // checking for the correctness of the output: will start with the input from the task
+    // if there will be too many results which will work, or too many will survive to the next level, then will check them against 1.000.000 random numbers to filter them out
+
+    // on each level: going from those gates which I have, and those outputs which I can move (call it surface):
+    // need to find all positions where all bytes in the result will be set to the right values
+    // remember that can use only N switches which are left
+    // -- go with the surface of outputs (those which gates have both inputs) (and that output is not fixed on the previous level)
+    // --- for those outputs which are not fixed on the previous level
+    // ----- need to check all possible switches
+    // ------ on every switch
+    // ------- try the possible switches for the surface (for each of them)
+    // - so on every level there will be recursion:
+    // --- do one switch
+    // --- see if
+    // - move one
+    // -- need to check any position
+    // - try to switch one output with all available outputs,
+    //  -- for every configuration, try to switch
+
+maybe try figure the proper output for several numbers
