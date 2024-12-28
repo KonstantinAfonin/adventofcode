@@ -1,0 +1,67 @@
+        List<Wire> usedWires = new ArrayList<>(getGate("x00", "XOR", "y00").output);
+
+        Gate x00AndY00 = getGate("x00", "AND", "y00");
+        Wire carryoverWire0 = x00AndY00.output;
+
+        newMachine.trySetupLevel(1L, x00AndY00, fixedWires);
+
+
+    // wCarryoverMinus1 -- the wire which was originally -- just in order to register switch
+    private void trySetupLevel(long level, Gate carryoverGate, List<Wire> fixedWires) {
+
+
+        // carryover wires -- those wires which are botn in AND and XOR
+        List<Wire> carryoverWires = getCarryoverWires(fixedWires);
+
+        for (Wire carryoverWire : carryoverWires) {
+            // TODO -- here care about switches overflow
+            // TODO -- switch outputs -- should it fixate these outputs?
+            // TODO -- this one will have to find the wire in a gate
+            Machine withSwitchedCarryover = machine.switchOutput(wCarryoverMinus1, carryoverWire);
+            fixedWires.add(wCarryoverMinus1, carryoverWire);
+            Wire w1 = findW1(withSwitchedCarryover, carryoverWire);
+            Gate w1XorCarryoverMinus1 = findGate(w1, "XOR", wCarryoverMinus1);
+            machine.switchOutputs(w1XorCarryoverMinus1, "zLevel"); // meaning it should take the output of w1XorCarryoverMinus1 and switch it to z-level
+            Gate currentW2 = findGate(w1, "AND", wCarryoverMinus1);
+
+            for (Gate orGate : fiodOrGates()) {
+
+            }
+
+            if (currentW2.output != xnX)
+        }
+
+    }
+
+        public String tryTransformToAdder() {
+
+            Setup initialSetup = new Setup(this, new ArrayList<>(), gates.get("x00 AND y00").output);
+
+            List<Setup> currentSurface = Collections.singletonList(initialSetup);
+
+            for (int i = 1; i <= 44; i++) {
+
+                List<Setup> newSurface = new ArrayList<>();
+
+                for (Setup setup : currentSurface) {
+                    List<Setup> possibleSetups = trySetupLevel(i, setup);
+                    for (Setup possibleSetup : possibleSetups) {
+                        if (possibleSetup.switchesDone.size() <= 4) {
+                            newSurface.add(possibleSetup);
+                        }
+                    }
+                }
+
+                currentSurface = newSurface;
+            }
+
+            for (Setup setup : currentSurface) {
+                if (setup.switchesDone.size() == 4 && setup.carryoverWire.name.equals("z45")) {
+                    System.out.println(setup);
+                    return toResultString(setup.switchesDone);
+                }
+            }
+
+            return null;
+        }
+

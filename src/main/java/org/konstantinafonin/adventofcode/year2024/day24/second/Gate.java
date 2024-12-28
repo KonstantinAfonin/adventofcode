@@ -1,47 +1,43 @@
 package org.konstantinafonin.adventofcode.year2024.day24.second;
 
-import java.util.Map;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Objects;
-import java.util.function.BiFunction;
+import java.util.Set;
 
 public class Gate {
 
-    private static final Map<String, BiFunction<Long, Long, Long>> FUNCTIONS = Map.of(
-            "AND", (left, right) -> (left == 1 && right == 1) ? 1L : 0L,
-            "OR", (left, right) -> (left == 1 || right == 1) ? 1L : 0L,
-            "XOR", (left, right) -> (!Objects.equals(left, right)) ? 1L : 0L
-    );
+    public Set<String> inputs;
+    public String output;
+    public boolean canTrySwitch;
 
-    private final Wire leftInput;
-    private final Wire rightInput;
-    private final Wire output;
+    public final String operation;
 
-    private final BiFunction<Long, Long, Long> function;
+    public Gate(String leftInput, String rightInput, String output, String operationString) {
 
-    public Gate(Wire leftInput, Wire rightInput, Wire output, String operationString) {
-        this.leftInput = leftInput;
-        this.rightInput = rightInput;
+        Set<String> mutableInputs = new HashSet<>();
+        mutableInputs.add(leftInput);
+        mutableInputs.add(rightInput);
+        this.inputs = Collections.unmodifiableSet(mutableInputs);
+
         this.output = output;
-        this.function = FUNCTIONS.get(operationString);
+        this.operation = operationString;
+
+        this.canTrySwitch = true;
     }
 
-    public boolean discharged() {
-        return output.value != null;
-    }
-
-    public void tryDischarge() {
-        if (leftInput.value != null && rightInput.value != null) {
-            output.value = function.apply(leftInput.value, rightInput.value);
-        }
+    public Gate(Set<String> inputs, String output, String operationString) {
+        this.inputs = inputs;
+        this.output = output;
+        this.operation = operationString;
     }
 
     @Override
     public String toString() {
         return "Gate{" +
-               "leftInput=" + leftInput +
-               ", rightInput=" + rightInput +
-               ", output=" + output +
-               ", function=" + function +
+               "inputs=" + inputs +
+               ", output='" + output + '\'' +
+               ", operation='" + operation + '\'' +
                '}';
     }
 
@@ -49,11 +45,11 @@ public class Gate {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Gate gate)) return false;
-        return Objects.equals(leftInput, gate.leftInput) && Objects.equals(rightInput, gate.rightInput) && Objects.equals(output, gate.output) && Objects.equals(function, gate.function);
+        return Objects.equals(inputs, gate.inputs) && Objects.equals(output, gate.output) && Objects.equals(operation, gate.operation);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(leftInput, rightInput, output, function);
+        return Objects.hash(inputs, output, operation);
     }
 }

@@ -26,3 +26,90 @@
     //  -- for every configuration, try to switch
 
 maybe try figure the proper output for several numbers
+
+x00 XOR y00 -> z00
+x00 AND y00 -> Wcarryover-1 (for every carryover option) (might or might not spend switch)
+
+w1 XOR Wcarryover-1 -> (MB) z01 (might or might not spend switch)
+x01 XOR y01 -> (MB) w1 (might or might not spend switch)
+
+w1 AND Wcarryover-1 -> (MB) w2 (might or might not spend switch)
+w3 OR w2 -> Wcarryover (go into recursion for every carryover option) (might or might not spend switch)
+x01 AND y01 -> (MB) w3 (might or might not spend switch)
+
+for every possible Wcarryover-1
+
+find w1 so that there're gates:
+
+-- w1 and Wcarryover-1 ->
+-- w1 XOR Wcarryover-1 ->
+
+x01 XOR y01
+
+(xn XOR yn) XOR COn-1 = zn
+(xn AND yn) OR ((xn XOR yn) AND COn-1) = COn
+
+--------------------
+xn XOR yn -> w1
+w1 XOR COn-1 -> Zn
+xn AND yn -> w2
+
+w1 AND COn-1 -> w3
+w2 OR w3 -> COn
+--------------------
+
+xn XOR yn -> w1
+xn AND yn -> w2
+
+w1 XOR COn-1 -> Zn
+w1 AND COn-1 -> w3
+
+w2 OR w3 -> COn
+
+
+fix all the gates: and try all the options (start with no switch):
+
+!
+
+устанавливаем Wcarryover-1
+делаем все нужные перестановки
+для всех возможных пар w3, w2 (те которые участвуют в OR):
+делаем все нужные перестановки
+уходим в рекурсию на все возможные Wcarryover
+
+проверять числами не нужно, тк логика соблюдается!
+
+Условие выхода:
+на 45 уровне проверяем что последний Wcarryover - это z45
++ сделано ровно 4 перестановки
+
+нужные инструменты:
+- switch controller
+    - какие перестановки сделаны
+    - если делаем 5 перестановку - то возвращаемся на верхний уровень (возможно THROW специальный тип ошибки)
+- копия машины, список flexible wires
+    - на каждом уровне рекурсии те outputs которые упомянуты в предыдущем уровне, зафиксированы (это тоже делает switch controller)
+- список carryover-enabled wires
+- список or-enabled wires
+
+
+for (Wire wire : carryoverEnabled) {
+    switch for (x00 AND y00) gate
+    check condition for (x01, y01);
+}
+
+check condition for x01, y01 () {
+    find w1 XOR wCarryover-1
+    switch output to z01
+    find w1 AND wCarryover-1
+    make sure that w1 is the same
+    switch x01 XOR y01 -> w1
+
+    for (every OR gate) {
+        for (left OR right + right OR left) {
+            switch x01 AND y01 to w3
+            switch w1 AND Wcarryover-1 to w2
+            go into the recursion on the next level
+        }
+    }
+}

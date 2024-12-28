@@ -1,27 +1,47 @@
 package org.konstantinafonin.adventofcode.year2024.day24.second;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+// TODO -- cover machine with tests
 public class Machine {
 
-    /* *********** FIELDS ************ */
-    private final List<Gate> gates = new ArrayList<>();
-    private final Map<String, Wire> wires = new HashMap<>();
+    private static class Switch {
+        private final Set<String> switchedWires;
 
-    private final List<Wire> xWires;
-    private final List<Wire> yWires;
-    private final List<Wire> zWires;
+        public Switch(String first, String second) {
+            this.switchedWires = new HashSet<>();
+            switchedWires.add(first);
+            switchedWires.add(second);
+        }
+    }
+
+    /* *********** FIELDS ************ */
+    public final Map<String, Gate> gates;
+    public final List<Switch> switches;
+    public final long maxSwitches;
+    public final long outputBusSize;
 
     /* ******** CONSTRUCTORS ********* */
-    public Machine(String[] gatesStrings) {
+    // TODO -- test it
+    public Machine(String[] gatesStrings, long maxSwitches) {
+
+        this.maxSwitches = maxSwitches;
+
+        gates = new HashMap<>();
+        switches = new ArrayList<>();
+
         Pattern gateStringPattern = Pattern.compile("(.+) (AND|OR|XOR) (.+) -> (.+)");
+
+        long currentOutputBusSize = 0;
 
         for (String gateString : gatesStrings) {
             Matcher matcher = gateStringPattern.matcher(gateString);
@@ -34,94 +54,151 @@ public class Machine {
             String operationString = matcher.group(2).trim();
             String outputWireName = matcher.group(4).trim();
 
-            gates.add(gate(leftWireName, rightWireName, outputWireName, operationString));
+            String gateName = leftWireName + " " + operationString + " " + rightWireName;
+
+            gates.put(gateName, new Gate(leftWireName, rightWireName, outputWireName, operationString));
+
+            if (outputWireName.startsWith("z")) {
+                long currentNumber = Long.parseLong(outputWireName.substring(1), 10);
+                if (currentNumber > currentOutputBusSize) {
+                    currentOutputBusSize = currentNumber;
+                }
+            }
         }
 
-        xWires = getWiresByPrefix("x");
-        yWires = getWiresByPrefix("y");
-        zWires = getWiresByPrefix("z");
+        outputBusSize = currentOutputBusSize;
+    }
+
+    // copying constructor
+    // TODO -- test it
+    private Machine(Machine machineToCopy) {
+        this.maxSwitches = machineToCopy.maxSwitches;
+        this.outputBusSize = machineToCopy.outputBusSize;
+
+        Map<String, Gate> gatesToCopy = machineToCopy.gates;
+
+        this.switches = new ArrayList<>(machineToCopy.switches);
+        this.gates = new HashMap<>();
+
+        for (Map.Entry<String, Gate> gateEntry : gatesToCopy.entrySet()) {
+
+            Gate gateToCopy = gateEntry.getValue();
+            gates.put(
+                    gateEntry.getKey(),
+                    new Gate(gateToCopy.inputs, gateToCopy.output, gateToCopy.operation));
+        }
     }
 
     /* ************* API ************* */
-    public void purgeWires() {
-        for (Wire wire : wires.values()) {
-            wire.value = null;
-        }
+    public static String busWire(String busName, long level) {
+        String levelString = Long.toString(level);
+        return busName + (levelString.length() == 1 ? "0" + levelString : levelString);
     }
 
-    public void setInputWires(String[] wiresStrings) {
-        for (String wireString : wiresStrings) {
-            List<String> splittedWireString = Arrays.stream(wireString.split(": ")).map(String::trim).toList();
-            String wireName = splittedWireString.get(0);
-            long wireValue = Long.parseLong(splittedWireString.get(1));
-            wires.get(wireName).value = wireValue;
+    // TODO -- test it, take canTrySwitch into consideration
+    public List<String> orInputs() {
+        List<String> result = new ArrayList<>();
+
+        for (Map.Entry<String, Gate> entry : gates.entrySet()) {
+            if (entry.getKey().contains(" OR ") && entry.getValue().canTrySwitch) {
+                result.addAll(entry.getValue().inputs);
+            }
         }
+
+        return result;
     }
 
-    public void calculate() {
-        boolean needDischargeMore;
+    // TODO -- test it, take canTrySwitch into consideration
+    public List<String> xorNonBusInputs() {
+        List<String> result = new ArrayList<>();
 
-        do {
-            needDischargeMore = false;
+        Pattern pattern = Pattern.compile("[a-z]+ XOR [a-z]+");
+        for (Map.Entry<String, Gate> entry : gates.entrySet()) {
+            if (pattern.matcher(entry.getKey()).matches() && entry.getValue().canTrySwitch) {
+                result.addAll(entry.getValue().inputs);
+            }
+        }
 
-            for (Gate gate : gates) {
-                if (!gate.discharged()) {
-                    gate.tryDischarge();
-                    needDischargeMore = true;
+        return result;
+    }
+
+    // TODO -- test it
+    public String switchesToString() {
+        TreeSet<String> result = new TreeSet<>();
+
+        for (Switch _switch : switches) {
+            result.addAll(_switch.switchedWires.stream().toList());
+        }
+
+        return String.join(",", result);
+    }
+
+    // TODO -- test it, test that the output is expected, also test that existing one didn't change
+    public Machine switchWires(String firstWire, String secondWire) {
+
+        Machine result = new Machine(this);
+
+        if (firstWire.equals(secondWire)) {
+            Gate gate = result.findGateByOutput(firstWire);
+            gate.canTrySwitch = false;
+        } else {
+
+            if (switches.size() >= maxSwitches) {
+                return null;
+            } else {
+                switches.add(new Switch(firstWire, secondWire));
+            }
+
+            Gate firstGate = result.findGateByOutput(firstWire);
+            Gate secondGate = result.findGateByOutput(secondWire);
+
+            String temp = firstGate.output;
+
+            firstGate.output = secondGate.output;
+            firstGate.canTrySwitch = false;
+
+            secondGate.output = temp;
+            secondGate.canTrySwitch = false;
+        }
+
+        return result;
+    }
+
+    // TODO -- test it
+    public Gate findGate(String firstInput, String operation, String secondInput) {
+        for (Gate gate : gates.values()) {
+            if (gate.operation.equals(operation) && gate.inputs.contains(firstInput) && gate.inputs.contains(secondInput)) {
+                return gate;
+            }
+        }
+        throw new RuntimeException("can't find gate " + firstInput + " " + operation + " " + secondInput);
+    }
+
+    // TODO -- test it
+    public String getSecondInput(String operation, String firstInput) {
+        for (Gate gate : gates.values()) {
+            if (gate.operation.equals(operation) && gate.inputs.contains(firstInput)) {
+
+                Iterator<String> iterator = gate.inputs.iterator();
+                String firstFromIterator = iterator.next();
+                if (firstFromIterator.equals(firstInput)) {
+                    return iterator.next();
+                } else {
+                    return firstFromIterator;
                 }
             }
-
-        } while (needDischargeMore);
-    }
-
-    public long getZ() {
-        StringBuilder binaryValueString = new StringBuilder();
-
-        for (int i = zWires.size() - 1; i >= 0; i--) {
-            binaryValueString.append(zWires.get(i).value);
         }
 
-        return Long.parseLong(binaryValueString.toString(), 2);
-
+        throw new RuntimeException("can't find second input for " + operation + " " + firstInput);
     }
-
-//    public String tryTransformToAdder(String x, String y, String expectedZ) {
-    // TODO -- implement switch method
-    // TODO -- implement get switch options
 
     /* ********** INTERNAL *********** */
-    private Gate gate(String leftWireName, String rightWireName, String outputWireName, String operationString) {
-        Wire leftWire = findOrCreate(leftWireName);
-        Wire rightWire = findOrCreate(rightWireName);
-        Wire outputWire = findOrCreate(outputWireName);
-
-        return new Gate(leftWire, rightWire, outputWire, operationString);
-    }
-
-    private Wire findOrCreate(String wireName) {
-        if (wires.containsKey(wireName)) {
-            return wires.get(wireName);
-        } else {
-            Wire newWire = new Wire(wireName);
-            wires.put(wireName, newWire);
-            return newWire;
-        }
-    }
-
-    private static final String WIRE_PATTERN_TEMPLATE = "%s(\\d+)";
-
-    private List<Wire> getWiresByPrefix(String prefix) {
-        Pattern pattern = Pattern.compile(String.format(WIRE_PATTERN_TEMPLATE, prefix));
-
-        TreeMap<Integer, Wire> wiresMap = new TreeMap<>();
-        for (Wire wire : wires.values()) {
-            Matcher matcher = pattern.matcher(wire.name);
-            if (matcher.matches()) {
-                int wireNumber = Integer.parseInt(matcher.group(1), 10);
-                wiresMap.put(wireNumber, wire);
+    private Gate findGateByOutput(String wire) {
+        for (Gate gate : gates.values()) {
+            if (gate.output.equals(wire)) {
+                return gate;
             }
         }
-
-        return new ArrayList<>(wiresMap.values());
+        throw new RuntimeException("can't find gate by output " + wire);
     }
 }
