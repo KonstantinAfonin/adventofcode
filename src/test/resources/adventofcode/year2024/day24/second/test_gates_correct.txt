@@ -9,4 +9,9 @@ x02 XOR y02 -> w12
 co1 XOR w12 -> z02
 y02 AND x02 -> w22
 w12 AND co1 -> w32
-w22 OR w32 -> z3
+w22 OR w32 -> co2
+x03 XOR y03 -> w13
+co2 XOR w13 -> z03
+y03 AND x03 -> w23
+w13 AND co2 -> w33
+w23 OR w33 -> z04

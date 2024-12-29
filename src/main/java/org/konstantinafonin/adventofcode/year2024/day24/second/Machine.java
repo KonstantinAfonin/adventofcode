@@ -86,7 +86,7 @@ public class Machine {
             Gate gateToCopy = gateEntry.getValue();
             gates.put(
                     gateEntry.getKey(),
-                    new Gate(gateToCopy.inputs, gateToCopy.output, gateToCopy.operation, gateToCopy.canSwitch));
+                    new Gate(gateToCopy.inputs, gateToCopy.output, gateToCopy.operation, gateToCopy.canSwitch, gateToCopy.canUse));
         }
     }
 
@@ -101,7 +101,7 @@ public class Machine {
         List<String> result = new ArrayList<>();
 
         for (Map.Entry<String, Gate> entry : gates.entrySet()) {
-            if (entry.getKey().contains(" OR ") && entry.getValue().canSwitch) {
+            if (entry.getKey().contains(" OR ") && entry.getValue().canUse) {
                 result.addAll(entry.getValue().inputs);
             }
         }
@@ -115,7 +115,7 @@ public class Machine {
 
         Pattern xorBusInput = Pattern.compile("[x|y|z]\\d\\d XOR [x|y|z]\\d\\d");
         for (Map.Entry<String, Gate> entry : gates.entrySet()) {
-            if (entry.getValue().operation.equals("XOR") && !xorBusInput.matcher(entry.getKey()).matches() && entry.getValue().canSwitch) {
+            if (entry.getValue().operation.equals("XOR") && !xorBusInput.matcher(entry.getKey()).matches() && entry.getValue().canUse) {
                 result.addAll(entry.getValue().inputs);
             }
         }
@@ -139,10 +139,7 @@ public class Machine {
 
         Machine result = new Machine(this);
 
-        if (firstWire.equals(secondWire)) {
-            Gate gate = result.findGateByOutput(firstWire);
-            gate.canSwitch = false;
-        } else {
+        if (!firstWire.equals(secondWire)) {
             //System.out.println("switching " + firstWire + " with " + secondWire);
             if (result.switches.size() >= result.maxSwitches) {
                 return null;

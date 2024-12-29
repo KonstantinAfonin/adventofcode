@@ -31,6 +31,8 @@ public class Second {
 
     public static List<Machine> tryTransformToAdder(Machine initialMachine) {
 
+        long startTime = System.currentTimeMillis();
+
         initialMachine.gates.get("x00 XOR y00").canSwitch = false;
         Setup initialSetup = new Setup(initialMachine, initialMachine.gates.get("x00 AND y00").output);
 
@@ -124,25 +126,49 @@ public class Second {
         String failedMoment = "";
 
         if (machine != null) {
-            String w1XorCarryoverOutput = machine.findGate(w1, "XOR", nMinusOneCarryover).output;
+            Gate gate = machine.findGate(w1, "XOR", nMinusOneCarryover);
+            gate.canUse = false;
+            String w1XorCarryoverOutput = gate.output;
             String zLevel = Machine.busWire("z", level);
+//            System.out.println("at 1");
             machine = machine.switchWires(w1XorCarryoverOutput, zLevel);
         }
         if (machine != null) {
-            String xLevelXorYLevel = machine.findGate(Machine.busWire("x", level), "XOR", Machine.busWire("y", level)).output;
+            Gate gate = machine.findGate(Machine.busWire("x", level), "XOR", Machine.busWire("y", level));
+            gate.canUse = false;
+            String xLevelXorYLevel = gate.output;
+  //          System.out.println("at 2");
             machine = machine.switchWires(xLevelXorYLevel, w1);
+        } else {
+            failedMoment = "1";
         }
         if (machine != null) {
-            String xLevelAndYLevel = machine.findGate(Machine.busWire("x", level), "AND", Machine.busWire("y", level)).output;
+            Gate gate = machine.findGate(Machine.busWire("x", level), "AND", Machine.busWire("y", level));
+            gate.canUse = false;
+            String xLevelAndYLevel = gate.output;
+    //        System.out.println("at 3");
             machine = machine.switchWires(xLevelAndYLevel, w2);
+        } else {
+            failedMoment = "2";
         }
         if (machine != null) {
-            String w1AndCarryover = machine.findGate(w1, "AND", nMinusOneCarryover).output;
+            Gate gate = machine.findGate(w1, "AND", nMinusOneCarryover);
+            gate.canUse = false;
+            String w1AndCarryover = gate.output;
+      //      System.out.println("switching " + w1AndCarryover + " to " + w3);
             machine = machine.switchWires(w1AndCarryover, w3);
+        } else {
+            failedMoment = "3";
         }
+
         if (machine != null) {
-            String w2OrW3 = machine.findGate(w2, "OR", w3).output;
+            Gate gate = machine.findGate(w2, "OR", w3);
+            gate.canUse = false;
+            String w2OrW3 = gate.output;
+        //    System.out.println("switching " + w2OrW3 + " to " + nCarryover);
             machine = machine.switchWires(w2OrW3, nCarryover);
+        } else {
+            failedMoment = "4";
         }
 
         //System.out.println("machine = " + machine + " failed monent = " + failedMoment);
