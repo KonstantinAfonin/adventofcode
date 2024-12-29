@@ -1,0 +1,12 @@
+x00 XOR y00 -> z00
+x00 AND y00 -> co0
+x01 XOR y01 -> w11
+w11 XOR co0 -> z01
+x01 AND y01 -> w21
+w11 AND co0 -> w31
+w21 OR w31 -> co1
+x02 XOR y02 -> w12
+co1 XOR w12 -> z02
+y02 AND x02 -> w22
+w12 AND co1 -> z03
+w22 OR w32 -> w32

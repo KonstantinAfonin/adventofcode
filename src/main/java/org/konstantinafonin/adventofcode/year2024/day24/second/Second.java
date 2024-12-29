@@ -4,7 +4,9 @@ import common.Resources;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 // TODO -- write test for this one
 public class Second {
@@ -29,16 +31,17 @@ public class Second {
 
     public static List<Machine> tryTransformToAdder(Machine initialMachine) {
 
+        initialMachine.gates.get("x00 XOR y00").canSwitch = false;
         Setup initialSetup = new Setup(initialMachine, initialMachine.gates.get("x00 AND y00").output);
 
-        List<Setup> currentSurface = Collections.singletonList(initialSetup);
+        Set<Setup> currentSurface = Collections.singleton(initialSetup);
 
         for (int i = 1; i <= initialMachine.outputBusSize - 1; i++) {
 
-            List<Setup> newSurface = new ArrayList<>();
+            Set<Setup> newSurface = new HashSet<>();
 
             for (Setup setup : currentSurface) {
-                List<Setup> possibleSetups = makeAllPossibleSetupsForLayer(i, setup);
+                Set<Setup> possibleSetups = makeAllPossibleSetupsForLayer(i, setup);
                 for (Setup possibleSetup : possibleSetups) {
                     if (possibleSetup.machine.switches.size() <= 4) {
                         newSurface.add(possibleSetup);
@@ -61,9 +64,9 @@ public class Second {
         return result;
     }
 
-    private static List<Setup> makeAllPossibleSetupsForLayer(int level, Setup currentSetup) {
+    private static Set<Setup> makeAllPossibleSetupsForLayer(int level, Setup currentSetup) {
 
-        List<Setup> result = new ArrayList<>();
+        Set<Setup> result = new HashSet<>();
 
         Machine currentMachine = currentSetup.machine;
 
@@ -75,14 +78,13 @@ public class Second {
 
                 String w3Candidate = currentMachine.getSecondInput("OR", w2Candidate);
 
-                List<String> nCarryoverCandidates;
+                String nCarryoverLink = currentMachine.findGate(w3Candidate, "OR", w2Candidate).output;
+
                 if (level == currentMachine.outputBusSize - 1) {
-                    nCarryoverCandidates = Collections.singletonList(Machine.busWire("z", currentMachine.outputBusSize));
-                } else {
-                    nCarryoverCandidates = currentMachine.xorNonBusInputs();
+                    nCarryoverLink = Machine.busWire("z", currentMachine.outputBusSize);
                 }
 
-                for (String nCarryoverCandidate : nCarryoverCandidates) {
+                //for (String nCarryoverCandidate : nCarryoverCandidates) {
                     Machine machine = tryRewireMachine(
                             currentSetup,
                             level,
@@ -90,11 +92,11 @@ public class Second {
                             w1Candidate,
                             w2Candidate,
                             w3Candidate,
-                            nCarryoverCandidate);
+                            nCarryoverLink);
                     if (machine != null) {
-                        result.add(new Setup(machine, nCarryoverCandidate));
+                        result.add(new Setup(machine, nCarryoverLink));
                     }
-                }
+                //}
             }
         }
 
@@ -114,22 +116,36 @@ public class Second {
                                             String w2,
                                             String w3,
                                             String nCarryover) {
+
+        //System.out.printf("level = %s : trying COn-1 = %s, w1 = %s, w2 = %s, w3 = %s, COn = %s\nswitchesSize = %s\n", level, nMinusOneCarryover, w1, w2, w3, nCarryover, currentSetup.machine.switches.size());
+
         Machine machine = currentSetup.machine.switchWires(currentSetup.carryoverWire, nMinusOneCarryover);
+
+        String failedMoment = "";
+
         if (machine != null) {
-            machine = machine.switchWires(machine.findGate(w1, "XOR", nMinusOneCarryover).output, Machine.busWire("z", level));
+            String w1XorCarryoverOutput = machine.findGate(w1, "XOR", nMinusOneCarryover).output;
+            String zLevel = Machine.busWire("z", level);
+            machine = machine.switchWires(w1XorCarryoverOutput, zLevel);
         }
         if (machine != null) {
-            machine = machine.switchWires(machine.findGate(Machine.busWire("x", level), "XOR", Machine.busWire("y", level)).output, w1);
+            String xLevelXorYLevel = machine.findGate(Machine.busWire("x", level), "XOR", Machine.busWire("y", level)).output;
+            machine = machine.switchWires(xLevelXorYLevel, w1);
         }
         if (machine != null) {
-            machine = machine.switchWires(machine.findGate(Machine.busWire("x", level), "AND", Machine.busWire("y", level)).output, w2);
+            String xLevelAndYLevel = machine.findGate(Machine.busWire("x", level), "AND", Machine.busWire("y", level)).output;
+            machine = machine.switchWires(xLevelAndYLevel, w2);
         }
         if (machine != null) {
-            machine = machine.switchWires(machine.findGate(w1, "AND", nMinusOneCarryover).output, w3);
+            String w1AndCarryover = machine.findGate(w1, "AND", nMinusOneCarryover).output;
+            machine = machine.switchWires(w1AndCarryover, w3);
         }
         if (machine != null) {
-            machine = machine.switchWires(machine.findGate(w2, "OR", w3).output, nCarryover);
+            String w2OrW3 = machine.findGate(w2, "OR", w3).output;
+            machine = machine.switchWires(w2OrW3, nCarryover);
         }
+
+        //System.out.println("machine = " + machine + " failed monent = " + failedMoment);
 
         return machine;
     }

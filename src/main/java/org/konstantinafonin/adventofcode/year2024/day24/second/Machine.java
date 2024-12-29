@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -85,7 +86,7 @@ public class Machine {
             Gate gateToCopy = gateEntry.getValue();
             gates.put(
                     gateEntry.getKey(),
-                    new Gate(gateToCopy.inputs, gateToCopy.output, gateToCopy.operation));
+                    new Gate(gateToCopy.inputs, gateToCopy.output, gateToCopy.operation, gateToCopy.canSwitch));
         }
     }
 
@@ -100,7 +101,7 @@ public class Machine {
         List<String> result = new ArrayList<>();
 
         for (Map.Entry<String, Gate> entry : gates.entrySet()) {
-            if (entry.getKey().contains(" OR ") && entry.getValue().canTrySwitch) {
+            if (entry.getKey().contains(" OR ") && entry.getValue().canSwitch) {
                 result.addAll(entry.getValue().inputs);
             }
         }
@@ -112,9 +113,9 @@ public class Machine {
     public List<String> xorNonBusInputs() {
         List<String> result = new ArrayList<>();
 
-        Pattern pattern = Pattern.compile("[a-z]+ XOR [a-z]+");
+        Pattern xorBusInput = Pattern.compile("[x|y|z]\\d\\d XOR [x|y|z]\\d\\d");
         for (Map.Entry<String, Gate> entry : gates.entrySet()) {
-            if (pattern.matcher(entry.getKey()).matches() && entry.getValue().canTrySwitch) {
+            if (entry.getValue().operation.equals("XOR") && !xorBusInput.matcher(entry.getKey()).matches() && entry.getValue().canSwitch) {
                 result.addAll(entry.getValue().inputs);
             }
         }
@@ -140,25 +141,29 @@ public class Machine {
 
         if (firstWire.equals(secondWire)) {
             Gate gate = result.findGateByOutput(firstWire);
-            gate.canTrySwitch = false;
+            gate.canSwitch = false;
         } else {
-
-            if (switches.size() >= maxSwitches) {
+            //System.out.println("switching " + firstWire + " with " + secondWire);
+            if (result.switches.size() >= result.maxSwitches) {
                 return null;
             } else {
-                switches.add(new Switch(firstWire, secondWire));
+                result.switches.add(new Switch(firstWire, secondWire));
             }
 
             Gate firstGate = result.findGateByOutput(firstWire);
             Gate secondGate = result.findGateByOutput(secondWire);
 
+            if (!firstGate.canSwitch || !secondGate.canSwitch) {
+                return null;
+            }
+
             String temp = firstGate.output;
 
             firstGate.output = secondGate.output;
-            firstGate.canTrySwitch = false;
+            firstGate.canSwitch = false;
 
             secondGate.output = temp;
-            secondGate.canTrySwitch = false;
+            secondGate.canSwitch = false;
         }
 
         return result;
@@ -190,6 +195,19 @@ public class Machine {
         }
 
         throw new RuntimeException("can't find second input for " + operation + " " + firstInput);
+    }
+
+    /* ********** INHERITED ********** */
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Machine machine)) return false;
+        return maxSwitches == machine.maxSwitches && outputBusSize == machine.outputBusSize && Objects.equals(gates, machine.gates) && Objects.equals(switches, machine.switches);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(gates, switches, maxSwitches, outputBusSize);
     }
 
     /* ********** INTERNAL *********** */

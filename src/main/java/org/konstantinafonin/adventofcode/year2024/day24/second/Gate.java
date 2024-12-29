@@ -9,7 +9,7 @@ public class Gate {
 
     public Set<String> inputs;
     public String output;
-    public boolean canTrySwitch;
+    public boolean canSwitch;
 
     public final String operation;
 
@@ -23,13 +23,14 @@ public class Gate {
         this.output = output;
         this.operation = operationString;
 
-        this.canTrySwitch = true;
+        this.canSwitch = true;
     }
 
-    public Gate(Set<String> inputs, String output, String operationString) {
+    public Gate(Set<String> inputs, String output, String operationString, boolean canSwitch) {
         this.inputs = inputs;
         this.output = output;
         this.operation = operationString;
+        this.canSwitch = canSwitch;
     }
 
     @Override
