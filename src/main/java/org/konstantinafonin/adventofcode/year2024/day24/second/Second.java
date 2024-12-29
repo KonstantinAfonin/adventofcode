@@ -33,8 +33,13 @@ public class Second {
 
         long startTime = System.currentTimeMillis();
 
-        initialMachine.gates.get("x00 XOR y00").canSwitch = false;
-        Setup initialSetup = new Setup(initialMachine, initialMachine.gates.get("x00 AND y00").output);
+        Gate x00XorY00 = initialMachine.gates.get("x00 XOR y00");
+        x00XorY00.canUse = false;
+        x00XorY00.canSwitch = false;
+        Gate x00AndY00 = initialMachine.gates.get("x00 AND y00");
+        x00AndY00.canUse = false;
+        x00XorY00.canSwitch = false;
+        Setup initialSetup = new Setup(initialMachine, x00AndY00.output);
 
         Set<Setup> currentSurface = Collections.singleton(initialSetup);
 
@@ -53,6 +58,9 @@ public class Second {
 
             currentSurface = newSurface;
             System.out.println("new surface size on level " + i + " is " + newSurface.size());
+            long endTime = System.currentTimeMillis();
+            System.out.println("time to complete: " + (endTime - startTime) / 1000);
+            startTime = endTime;
         }
 
         List<Machine> result = new ArrayList<>();
@@ -67,6 +75,8 @@ public class Second {
     }
 
     private static Set<Setup> makeAllPossibleSetupsForLayer(int level, Setup currentSetup) {
+
+
 
         Set<Setup> result = new HashSet<>();
 
@@ -87,17 +97,17 @@ public class Second {
                 }
 
                 //for (String nCarryoverCandidate : nCarryoverCandidates) {
-                    Machine machine = tryRewireMachine(
-                            currentSetup,
-                            level,
-                            nMinusOneCarryoverCandidate,
-                            w1Candidate,
-                            w2Candidate,
-                            w3Candidate,
-                            nCarryoverLink);
-                    if (machine != null) {
-                        result.add(new Setup(machine, nCarryoverLink));
-                    }
+                Machine machine = tryRewireMachine(
+                        currentSetup,
+                        level,
+                        nMinusOneCarryoverCandidate,
+                        w1Candidate,
+                        w2Candidate,
+                        w3Candidate,
+                        nCarryoverLink);
+                if (machine != null) {
+                    result.add(new Setup(machine, nCarryoverLink));
+                }
                 //}
             }
         }
@@ -121,58 +131,65 @@ public class Second {
 
         //System.out.printf("level = %s : trying COn-1 = %s, w1 = %s, w2 = %s, w3 = %s, COn = %s\nswitchesSize = %s\n", level, nMinusOneCarryover, w1, w2, w3, nCarryover, currentSetup.machine.switches.size());
 
-        Machine machine = currentSetup.machine.switchWires(currentSetup.carryoverWire, nMinusOneCarryover);
+        Machine machineCopy = new Machine(currentSetup.machine);
+
+        boolean canRewire = machineCopy.trySwitch(currentSetup.carryoverWire, nMinusOneCarryover);
 
         String failedMoment = "";
 
-        if (machine != null) {
-            Gate gate = machine.findGate(w1, "XOR", nMinusOneCarryover);
-            gate.canUse = false;
+        if (canRewire) {
+            Gate gate = machineCopy.findGate(w1, "XOR", nMinusOneCarryover);
             String w1XorCarryoverOutput = gate.output;
             String zLevel = Machine.busWire("z", level);
 //            System.out.println("at 1");
-            machine = machine.switchWires(w1XorCarryoverOutput, zLevel);
-        }
-        if (machine != null) {
-            Gate gate = machine.findGate(Machine.busWire("x", level), "XOR", Machine.busWire("y", level));
+            canRewire = machineCopy.trySwitch(w1XorCarryoverOutput, zLevel);
             gate.canUse = false;
+        }
+        if (canRewire) {
+            Gate gate = machineCopy.findGate(Machine.busWire("x", level), "XOR", Machine.busWire("y", level));
             String xLevelXorYLevel = gate.output;
-  //          System.out.println("at 2");
-            machine = machine.switchWires(xLevelXorYLevel, w1);
+            //          System.out.println("at 2");
+            canRewire = machineCopy.trySwitch(xLevelXorYLevel, w1);
+            gate.canUse = false;
         } else {
             failedMoment = "1";
         }
-        if (machine != null) {
-            Gate gate = machine.findGate(Machine.busWire("x", level), "AND", Machine.busWire("y", level));
-            gate.canUse = false;
+        if (canRewire) {
+            Gate gate = machineCopy.findGate(Machine.busWire("x", level), "AND", Machine.busWire("y", level));
             String xLevelAndYLevel = gate.output;
-    //        System.out.println("at 3");
-            machine = machine.switchWires(xLevelAndYLevel, w2);
+            //        System.out.println("at 3");
+            canRewire = machineCopy.trySwitch(xLevelAndYLevel, w2);
+            gate.canUse = false;
         } else {
             failedMoment = "2";
         }
-        if (machine != null) {
-            Gate gate = machine.findGate(w1, "AND", nMinusOneCarryover);
-            gate.canUse = false;
+        if (canRewire) {
+            Gate gate = machineCopy.findGate(w1, "AND", nMinusOneCarryover);
             String w1AndCarryover = gate.output;
-      //      System.out.println("switching " + w1AndCarryover + " to " + w3);
-            machine = machine.switchWires(w1AndCarryover, w3);
+            //      System.out.println("switching " + w1AndCarryover + " to " + w3);
+            canRewire = machineCopy.trySwitch(w1AndCarryover, w3);
+            gate.canUse = false;
         } else {
             failedMoment = "3";
         }
 
-        if (machine != null) {
-            Gate gate = machine.findGate(w2, "OR", w3);
-            gate.canUse = false;
+        if (canRewire) {
+            Gate gate = machineCopy.findGate(w2, "OR", w3);
             String w2OrW3 = gate.output;
-        //    System.out.println("switching " + w2OrW3 + " to " + nCarryover);
-            machine = machine.switchWires(w2OrW3, nCarryover);
+            //    System.out.println("switching " + w2OrW3 + " to " + nCarryover);
+            canRewire = machineCopy.trySwitch(w2OrW3, nCarryover);
+            gate.canUse = false;
         } else {
             failedMoment = "4";
         }
 
         //System.out.println("machine = " + machine + " failed monent = " + failedMoment);
 
-        return machine;
+        if (canRewire) {
+            return machineCopy;
+        } else {
+            return null;
+        }
+
     }
 }

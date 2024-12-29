@@ -57,7 +57,8 @@ public class Machine {
 
             String gateName = leftWireName + " " + operationString + " " + rightWireName;
 
-            gates.put(gateName, new Gate(leftWireName, rightWireName, outputWireName, operationString));
+            Gate value = new Gate(leftWireName, rightWireName, outputWireName, operationString);
+            gates.put(gateName, value);
 
             if (outputWireName.startsWith("z")) {
                 long currentNumber = Long.parseLong(outputWireName.substring(1), 10);
@@ -72,17 +73,14 @@ public class Machine {
 
     // copying constructor
     // TODO -- test it
-    private Machine(Machine machineToCopy) {
+    public Machine(Machine machineToCopy) {
         this.maxSwitches = machineToCopy.maxSwitches;
         this.outputBusSize = machineToCopy.outputBusSize;
-
-        Map<String, Gate> gatesToCopy = machineToCopy.gates;
 
         this.switches = new ArrayList<>(machineToCopy.switches);
         this.gates = new HashMap<>();
 
-        for (Map.Entry<String, Gate> gateEntry : gatesToCopy.entrySet()) {
-
+        for (Map.Entry<String, Gate> gateEntry : machineToCopy.gates.entrySet()) {
             Gate gateToCopy = gateEntry.getValue();
             gates.put(
                     gateEntry.getKey(),
@@ -135,24 +133,22 @@ public class Machine {
     }
 
     // TODO -- test it, test that the output is expected, also test that existing one didn't change
-    public Machine switchWires(String firstWire, String secondWire) {
-
-        Machine result = new Machine(this);
+    public boolean trySwitch(String firstWire, String secondWire) {
 
         if (!firstWire.equals(secondWire)) {
             //System.out.println("switching " + firstWire + " with " + secondWire);
-            if (result.switches.size() >= result.maxSwitches) {
-                return null;
-            } else {
-                result.switches.add(new Switch(firstWire, secondWire));
+            if (switches.size() >= maxSwitches) {
+                return false;
             }
 
-            Gate firstGate = result.findGateByOutput(firstWire);
-            Gate secondGate = result.findGateByOutput(secondWire);
+            Gate firstGate = findGateByOutput(firstWire);
+            Gate secondGate = findGateByOutput(secondWire);
 
             if (!firstGate.canSwitch || !secondGate.canSwitch) {
-                return null;
+                return false;
             }
+
+            switches.add(new Switch(firstWire, secondWire));
 
             String temp = firstGate.output;
 
@@ -161,9 +157,9 @@ public class Machine {
 
             secondGate.output = temp;
             secondGate.canSwitch = false;
-        }
 
-        return result;
+        }
+        return true;
     }
 
     // TODO -- test it
