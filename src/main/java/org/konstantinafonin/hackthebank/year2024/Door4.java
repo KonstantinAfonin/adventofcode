@@ -11,6 +11,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 public class Door4 {
+
+    // cd /Users/konstantinafonin/__/PROJECTS/GITHUB/adventofcode/src/main/resources/hackthebank/year2024/door4
+    // gobuster dir -u http://santawishlist.norwayeast.azurecontainer.io:3000 -w common.txt
+
     public static void main(String[] args) throws Exception {
 
         String injection = """
