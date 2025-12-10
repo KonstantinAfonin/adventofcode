@@ -24,10 +24,10 @@ fun leastRequiredPushesForJoltageCondition(targetJoltageCondition: JoltageCondit
     var reachedConditions = mutableMapOf<JoltageCondition, Int>()
 
     reachedConditions[Collections.nCopies(targetJoltageCondition.size, 0)] = 0
-    
+
     for (i in 0 until targetJoltageCondition.size) {
         reachedConditions = getAllConditionsForFullJoltage(targetJoltageCondition, i, wirings, reachedConditions)
-        //println(reachedConditions)
+        println(reachedConditions)
         if (reachedConditions.keys.contains(targetJoltageCondition)) {
             return reachedConditions[targetJoltageCondition]!!
         }
@@ -36,57 +36,100 @@ fun leastRequiredPushesForJoltageCondition(targetJoltageCondition: JoltageCondit
     return reachedConditions[targetJoltageCondition]!!
 }
 
-private fun getAllConditionsForFullJoltage(targetJoltageCondition: JoltageCondition, joltageIndex: Int, wirings: List<Wiring>, previouslyReachedConditions: Map<JoltageCondition, Int>): MutableMap<JoltageCondition, Int> {
-    
-    val result = mutableMapOf<JoltageCondition, Int>()
-    
+private fun getAllConditionsForFullJoltage(
+    targetJoltageCondition: JoltageCondition,
+    joltageIndex: Int,
+    wirings: List<Wiring>,
+    previouslyReachedConditions: Map<JoltageCondition, Int>
+): MutableMap<JoltageCondition, Int> {
+    val joltageValue = targetJoltageCondition[joltageIndex]
+
     val wiringsToUse = wirings.filter { wiring -> wiring.contains(joltageIndex) }
 
-    println("wirings to use $wiringsToUse")
+    println("wirings to use: $wiringsToUse")
     
-    var currentGeneration = mutableMapOf<JoltageCondition, Int>()
-    currentGeneration.putAll(previouslyReachedConditions)
+    val filteredPreviouslyReachedConditions = mutableMapOf<JoltageCondition, Int>()
 
-    do {
-        
-        val filteredCurrentGeneration = mutableMapOf<JoltageCondition, Int>()
-        
-        for (joltageCondition in currentGeneration.keys) {
-            if (joltageCondition[joltageIndex] == targetJoltageCondition[joltageIndex]) {
-                result[joltageCondition] = min(currentGeneration[joltageCondition]!!, result.getOrDefault(joltageCondition, Int.MAX_VALUE))
-            } else {
-                filteredCurrentGeneration[joltageCondition] = currentGeneration[joltageCondition]!!
-            }
+    val collector = mutableMapOf<JoltageCondition, Int>()
+
+    for (previouslyReachedCondition in previouslyReachedConditions) {
+        if (previouslyReachedCondition.key[joltageIndex] == targetJoltageCondition[joltageIndex]) {
+            collector[previouslyReachedCondition.key] = previouslyReachedCondition.value
+        } else {
+            filteredPreviouslyReachedConditions[previouslyReachedCondition.key] = previouslyReachedCondition.value
         }
-        
-        val nextGeneration = mutableMapOf<JoltageCondition, Int>()
-        
-        for (intermediateCondition in filteredCurrentGeneration.keys) {
-            for (wiringsToUse in wiringsToUse) {
-                val candidate = intermediateCondition.push(wiringsToUse)
-                if (candidate.isValidCondition(targetJoltageCondition)) {
-                    nextGeneration[candidate] = filteredCurrentGeneration[intermediateCondition]!! + 1
+    }
+
+    tryAllCombinationsForMultiplier(
+        joltageIndex,
+        targetJoltageCondition,
+        joltageValue,
+        wiringsToUse,
+        mapOf(),
+        previouslyReachedConditions,
+        collector
+    )
+
+    return collector
+}
+
+private fun tryAllCombinationsForMultiplier(
+    joltageIndex: Int,
+    targetJoltageCondition: JoltageCondition,
+    remainingJoltageValue: Int,
+    wiringsToTry: List<Wiring>,
+    combination: Map<Wiring, Int>,
+    previouslyReachedConditions: Map<JoltageCondition, Int>,
+    collector: MutableMap<JoltageCondition, Int>
+) {
+    val currentWiring = wiringsToTry.first()
+
+    val remainingWirings = wiringsToTry.toMutableList()
+    remainingWirings.remove(currentWiring)
+
+    if (remainingWirings.isEmpty()) {
+        for (i in 0 .. remainingJoltageValue) {
+            val currentCombination = combination.toMutableMap()
+            currentCombination[currentWiring] = i
+
+            println("current combination: $currentCombination")
+            
+            for (previouslyReachedCondition in previouslyReachedConditions.keys) {
+                val newCondition = previouslyReachedCondition.push(currentCombination)
+                if (newCondition.isValidCondition(targetJoltageCondition) && newCondition[joltageIndex] == targetJoltageCondition[joltageIndex]) {
+                    val newPushNumber = previouslyReachedConditions[previouslyReachedCondition]!! + currentCombination.values.sum()
+                    collector[newCondition] = min(newPushNumber, collector.getOrDefault(newCondition, Int.MAX_VALUE))
                 }
             }
         }
-        
-        currentGeneration = nextGeneration
-        
-    } while (filteredCurrentGeneration.isNotEmpty())
-    
-    println(result)
-    
-    return result
+    } else {
+        for (i in 0..remainingJoltageValue) {
+            val currentCombination = combination.toMutableMap()
+            currentCombination[currentWiring] = i
+
+            tryAllCombinationsForMultiplier(
+                joltageIndex,
+                targetJoltageCondition,
+                remainingJoltageValue - i,
+                remainingWirings,
+                currentCombination,
+                previouslyReachedConditions,
+                collector
+            )
+        }
+    }
 }
 
-private fun JoltageCondition.push(wiring: Wiring): JoltageCondition {
+private fun JoltageCondition.push(combination: Map<Wiring, Int>): JoltageCondition {
     val newCondition = mutableListOf<Int>()
     newCondition.addAll(this)
 
-    for (joltageIndex in wiring) {
-        newCondition[joltageIndex] = newCondition[joltageIndex] + 1
+    for (wiring in combination.keys) {
+        val multiplier = combination[wiring]!!
+        for (joltageIndex in wiring) {
+            newCondition[joltageIndex] = newCondition[joltageIndex] + multiplier
+        }
     }
-
     return newCondition
 
 }
@@ -97,7 +140,7 @@ private fun JoltageCondition.isValidCondition(targetJoltageCondition: JoltageCon
             return false
         }
     }
-    
+
     return true
 }
 
