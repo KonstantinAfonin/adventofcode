@@ -7,6 +7,8 @@ fun main() {
 
     val input = Resources.readLines("adventofcode/year2025/day10/input.txt")
 
+    val beginning = System.currentTimeMillis()
+    
     var result = 0L
 
     for (line in input) {
@@ -30,13 +32,13 @@ fun main() {
 
         val minSum = getMinSumOfVariables(equations, mapOf(), freeIndicesToMax)
 
-        println("min sum is $minSum")
-
         result += minSum!!
 
     }
 
-    println("result is $result")
+    val end = System.currentTimeMillis()
+    
+    println("result is $result, calculation took ${end - beginning} ms")
 }
 
 private fun getMinSumOfVariables(
@@ -46,7 +48,6 @@ private fun getMinSumOfVariables(
 ): Long? {
     if (freeVariablesToMax.isEmpty()) {
         val result = sumOfVariables(equations, freeVariablesCombinedSoFar)
-        //println(result)
         return result
     } else {
         val firstFreeVariableIndex = freeVariablesToMax.keys.first()
