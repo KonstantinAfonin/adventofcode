@@ -18,6 +18,12 @@ public class Coordinate {
     public final long x;
 
     /* ******** CONSTRUCTORS ********* */
+    public Coordinate(int y, int x) {
+        this.y = y;
+        this.x = x;
+    }
+
+
     public Coordinate(long y, long x) {
         this.y = y;
         this.x = x;
@@ -76,6 +82,6 @@ public class Coordinate {
 
     @Override
     public String toString() {
-        return "[" + y + ", " + x + "]";
+        return "[" + x + ", " + y + "]";
     }
 }
