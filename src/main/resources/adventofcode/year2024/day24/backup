@@ -65,3 +65,37 @@
             return null;
         }
 
+
+//        Pattern internalOutput = Pattern.compile("\\D\\D\\D");
+//
+//        System.out.println("\nXOR of bus inputs should be non-bus\n");
+//        // XOR of bus inputs should be non-bus
+//        for (Map.Entry<String, Gate> gateEntry : gates.entrySet()) {
+//            Gate gate = gateEntry.getValue();
+//            if (xorBusInput.matcher(gateEntry.getKey()).matches() &&
+//                !internalOutput.matcher(gate.output).matches() &&
+//                !gate.output.equals("z00")
+//            ) {
+//                brokenGates.add(gate);
+//                System.out.println(gateEntry.getKey());
+//                System.out.println(gate);
+//            }
+//        }
+
+
+//        Pattern internalEnd = Pattern.compile("\\D\\D\\D AND \\D\\D\\D");
+//        for (Map.Entry<String, Gate> gateEntry : gates.entrySet()) {
+//            Gate gate = gateEntry.getValue();
+//            if (internalEnd.matcher(gateEntry.getKey()).matches() && !internalOutput.matcher(gate.output).matches()) {
+//                brokenGates.add(gate);
+//            }
+//        }
+//
+//        System.out.println("last one");
+//        Pattern or = Pattern.compile("\\D\\D\\D OR \\D\\D\\D");
+//        for (Map.Entry<String, Gate> gateEntry : gates.entrySet()) {
+//            Gate gate = gateEntry.getValue();
+//            if (or.matcher(gateEntry.getKey()).matches() && !internalOutput.matcher(gate.output).matches() && !gate.output.equals("z45")) {
+//                brokenGates.add(gate);
+//            }
+//        }
