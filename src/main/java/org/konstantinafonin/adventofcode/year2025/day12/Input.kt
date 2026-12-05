@@ -6,7 +6,7 @@ import common.Resources
 private val shapeNumberRegex = Regex("""\d:""")
 private val christmasEveRegex = Regex("""(\d+)x(\d+): (.+)""")
 
-data class ChristmasEve(val areaWidth: Int, val areaHeight: Int, val expectedPresents: Map<Int, Int>)
+data class ChristmasEve(val areaWidth: Int, val areaHeight: Int, val presentsWishes: Map<Int, Int>)
 
 class Input {
     companion object {
@@ -50,8 +50,6 @@ class Input {
                     toMap()
 
                 val christmasEve = ChristmasEve(width, height, presentsWishes)
-
-                println(christmasEve)
                 christmasEves.add(christmasEve)
             }
             
