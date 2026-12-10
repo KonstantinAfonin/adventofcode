@@ -3,7 +3,6 @@ package org.konstantinafonin.adventofcode.year2026.day3
 import common.CharMatrix
 import common.xSize
 import common.ySize
-import kotlin.math.min
 
 const val TREE = '#'
 
