@@ -10,6 +10,9 @@ typealias StringMatrix = Array<Array<String>>
 fun StringMatrix.ySize(): Int = size
 fun StringMatrix.xSize(): Int = this[0].size
 
+fun CharMatrix.hasCoordinate(coordinate: Coordinate) =
+    coordinate.y >= 0 && coordinate.x >= 0 && coordinate.y < this.ySize() && coordinate.x < this.xSize()
+
 fun StringMatrix.display(): String {
     val result = StringBuilder()
 
