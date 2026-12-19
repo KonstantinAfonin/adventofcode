@@ -13,6 +13,22 @@ fun CharMatrix.setAt(coordinate: Coordinate, char: Char) {
     this[coordinate.y.toInt()][coordinate.x.toInt()] = char
 }
 
+fun List<String>.toCharMatrix(): CharMatrix = Array(size = this.size) { index -> this[index].toCharArray() }
+
+fun CharMatrix.findAll(char: Char): Set<Coordinate> {
+    val result = mutableSetOf<Coordinate>()
+
+    for (y in 0..<ySize()) {
+        for (x in 0..<xSize()) {
+            if (this[y][x] == char) {
+                result.add(Coordinate(y, x))
+            }
+        }
+    }
+
+    return result
+}
+
 fun CharMatrix.display(customCoordinates: Map<Char, Set<Coordinate>> = mapOf()) {
     for (y in 0..<ySize()) {
         val currentString = StringBuilder()

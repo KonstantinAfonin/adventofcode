@@ -10,7 +10,6 @@ import kotlin.collections.forEach
 import kotlin.collections.isNotEmpty
 import kotlin.collections.minus
 import kotlin.collections.mutableSetOf
-import kotlin.collections.setOf
 
 fun main() {
     val startTime = System.currentTimeMillis()
@@ -59,8 +58,6 @@ fun CharMatrix.proceedWith(
     return false
 }
 
-val allShifts = setOf(STEP_NORTH, STEP_WEST, STEP_SOUTH, STEP_EAST)
-
 fun CharMatrix.reachableFrom(coordinate: Coordinate): Set<Coordinate> {
     if (!hasCoordinate(coordinate) || charAt(coordinate) == OBSTRUCTION) {
         throw RuntimeException("can't calculate reachability from ${charAt(coordinate)} at $coordinate")
@@ -77,7 +74,7 @@ fun CharMatrix.reachableFrom(coordinate: Coordinate): Set<Coordinate> {
 
             val charAt = charAt(surfaceCoordinate)
 
-            val shiftsFrom = if (charAt == DESTRUCTED_TRACE) allShifts else TRACES_MAP[charAt]!!.shifts
+            val shiftsFrom = if (charAt == DESTRUCTED_TRACE) ALL_DIRECTIONS else TRACES_MAP[charAt]!!.shifts
 
             for (shiftFrom in shiftsFrom) {
                 val shiftedCoordinate = surfaceCoordinate + shiftFrom
@@ -118,20 +115,6 @@ fun CharMatrix.numberOfDestructedTraces() = numberOf(DESTRUCTED_TRACE)
 fun CharMatrix.numberOf(char: Char): Int {
     var result = 0
     forEach { it -> it.forEach { if (it == char) result++ } }
-    return result
-}
-
-fun CharMatrix.findAll(char: Char): Set<Coordinate> {
-    val result = mutableSetOf<Coordinate>()
-
-    for (y in 0..<ySize()) {
-        for (x in 0..<xSize()) {
-            if (this[y][x] == char) {
-                result.add(Coordinate(y, x))
-            }
-        }
-    }
-
     return result
 }
 
