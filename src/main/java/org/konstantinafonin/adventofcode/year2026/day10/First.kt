@@ -17,11 +17,6 @@ fun main() {
     println("result = $result")
 }
 
-const val ROBOT = '@'
-const val SHELTER = 'S'
-const val PATH = '.'
-const val CRYSTAL = '#'
-
 fun CharMatrix.shortestPaths(): List<Long> {
     val robotsCoordinates = this.findAll(ROBOT)
 
@@ -68,23 +63,4 @@ fun CharMatrix.shortestPathFor(robotCoordinate: Coordinate): Long {
     }
     
     throw RuntimeException("Didn't find shelter")
-}
-
-fun Array<String>.toCharMatrices(): List<CharMatrix> {
-    val result = mutableListOf<CharMatrix>()
-    val currentMatrix = mutableListOf<String>()
-
-    for ((index, line) in this.withIndex()) {
-        if (line.isEmpty()) {
-            result.add(currentMatrix.toCharMatrix())
-            currentMatrix.clear()
-        } else {
-            currentMatrix.add(line)
-            if (index == this.lastIndex) {
-                result.add(currentMatrix.toCharMatrix())
-            }
-        }
-    }
-
-    return result
 }
