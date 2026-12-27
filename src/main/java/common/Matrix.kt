@@ -30,18 +30,28 @@ fun CharMatrix.findAll(char: Char): Set<Coordinate> {
 }
 
 fun CharMatrix.display(customCoordinates: Map<Char, Set<Coordinate>> = mapOf()) {
+    println(toDisplayString(customCoordinates))
+}
+
+fun CharMatrix.toDisplayString(customCoordinates: Map<Char, Set<Coordinate>> = mapOf()): String {
+    
+    val result = StringBuilder()
+    
     for (y in 0..<ySize()) {
-        val currentString = StringBuilder()
+        val currentRow = StringBuilder()
 
         for (x in 0..<xSize()) {
             val currentCoordinate = Coordinate(y, x)
             val defaultChar = this.charAt(currentCoordinate)
             val customChar =
                 customCoordinates.firstNotNullOfOrNull { (key, value) -> if (value.contains(currentCoordinate)) key else null }
-            currentString.append(customChar ?: defaultChar)
+            currentRow.append(customChar ?: defaultChar)
         }
-        println("$currentString")
+        
+        result.append(currentRow.append("\n"))
     }
+
+    return result.toString()
 }
 
 typealias StringMatrix = Array<Array<String>>
