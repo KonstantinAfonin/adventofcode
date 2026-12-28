@@ -51,7 +51,7 @@ fun Set<String>.resolveWhateverPossible(): Pair<Map<String, Coordinate>, Set<Str
 
         if (toRemove != null) {
             lines = lines.transformLines(toRemove, toSubstitute!!)
-            // println("removing $toRemove")
+            println("removing $toRemove")
         } else {
             linesUnchanged = true
         }

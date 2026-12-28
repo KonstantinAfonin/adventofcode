@@ -31,6 +31,7 @@ fun Equation.tryResolveFurther(outstandingEquations: Set<Equation>): Coordinate?
         for (equation in equationsWithFirstVariable) {
             val prepared = prepareForSubtraction(firstVariable, equation, this)
             val result = (prepared.second + prepared.first).reduce()
+            println("eliminated $firstVariable: $result")
             val resolvedCoordinate = result.tryResolveFurther(outstandingEquations - equation)
             if (resolvedCoordinate != null) {
                 return resolvedCoordinate
